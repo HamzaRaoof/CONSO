@@ -3,14 +3,43 @@ import { ADDR, CATEGORIES, CHAIN_ID_HEX, CategoryKey, RPC_URL, contracts, readPr
 import { signedCall } from "./api";
 import { listRequests } from "./contributor";
 
-declare global { interface Window { avalanche?: ethers.Eip1193Provider; ethereum?: ethers.Eip1193Provider } }
+declare global { interface Window { avalanche?: ethers.Eip1193Provider; core?: ethers.Eip1193Provider; ethereum?: ethers.Eip1193Provider } }
+
+type Announced = { info?: { name?: string; rdns?: string }; provider: ethers.Eip1193Provider };
+let found: ethers.Eip1193Provider | undefined;
+
+/**
+ * Find the browser wallet. Wallets announce themselves in different ways and some only after
+ * the page has loaded, so listen for announcements (EIP-6963), check the known globals, and
+ * give a late wallet up to two seconds. Core is preferred when several wallets are installed.
+ */
+export async function findWallet(): Promise<ethers.Eip1193Provider | undefined> {
+  if (typeof window === "undefined") return undefined;
+  if (found) return found;
+  const announced: Announced[] = [];
+  const onAnnounce = (e: Event) => { const d = (e as CustomEvent<Announced>).detail; if (d?.provider) announced.push(d); };
+  window.addEventListener("eip6963:announceProvider", onAnnounce);
+  const isCore = (a: Announced) => /core|avalanche|avax/i.test(`${a.info?.name ?? ""} ${a.info?.rdns ?? ""}`);
+  const pick = () => announced.find(isCore)?.provider ?? window.avalanche ?? window.core ?? announced[0]?.provider ?? window.ethereum;
+  try {
+    for (let i = 0; i < 8; i++) {
+      window.dispatchEvent(new Event("eip6963:requestProvider"));
+      const p = pick();
+      // Prefer Core, but take any wallet once it is clear Core is not going to appear.
+      if (p && (i >= 2 || p === window.avalanche || p === window.core || announced.some((a) => isCore(a) && a.provider === p))) { found = p; return p; }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    found = pick();
+    return found;
+  } finally { window.removeEventListener("eip6963:announceProvider", onAnnounce); }
+}
 
 let signer: ethers.Signer | null = null;
 
 /** Connect the Core wallet (falls back to any injected wallet) and switch it to Fuji. */
 export async function connectCore() {
-  const injected = window.avalanche ?? window.ethereum;
-  if (!injected) throw new Error("Core wallet not found. Install Core and reload.");
+  const injected = await findWallet();
+  if (!injected) throw new Error("No wallet found here. Use Chrome with the Core extension, or the Browser tab inside the Core mobile app.");
   await injected.request({ method: "eth_requestAccounts" });
   // Declining the switch leaves Core on another network: say so, and do not open a second prompt.
   const declined = (e: any) => {

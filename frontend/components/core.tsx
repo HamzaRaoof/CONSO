@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { connectCore } from "@/lib/conso/client/org";
+import { connectCore, findWallet } from "@/lib/conso/client/org";
 import { friendlyError } from "@/lib/conso/client/api";
 import { CHAIN_ID_HEX } from "@/lib/conso/shared";
 import { Assurance, Button, Card, Icon, Screen, SkeletonCards, TxBanner } from "@/components/ui";
@@ -23,9 +23,6 @@ type Injected = {
   on?: (event: string, fn: Listener) => void;
   removeListener?: (event: string, fn: Listener) => void;
 };
-const injectedProvider = (): Injected | undefined =>
-  typeof window === "undefined" ? undefined : ((window.avalanche ?? window.ethereum) as unknown as Injected | undefined);
-
 function describe(e: unknown): string {
   const code = (e as { code?: number | string })?.code;
   if (code === 4001) return "You cancelled the request in your wallet.";
@@ -62,39 +59,42 @@ export function CoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const injected = injectedProvider();
-    if (!injected) { setChecking(false); return; }
     let alive = true;
-
-    // Keep the session across a page reload when Core has already authorised this site.
+    let cleanup = () => {};
     (async () => {
+      const injected = (await findWallet()) as unknown as Injected | undefined;
+      if (!alive) return;
+      if (!injected) { setChecking(false); return; }
+
+      // Keep the session across a page reload when Core has already authorised this site.
       try {
         const accounts = await injected.request({ method: "eth_accounts" });
         if (alive && Array.isArray(accounts) && accounts.length > 0) await run(true);
       } catch { /* not authorised yet: show the connect card */ }
-      if (alive) setChecking(false);
-    })();
+      if (!alive) return;
+      setChecking(false);
 
-    const onAccounts: Listener = (accounts) => {
-      if (busy.current > 0) return; // our own connect is already handling this
-      if (Array.isArray(accounts) && accounts.length > 0) void run(true);
-      else { current.current = null; setAddress(null); }
-    };
-    const onChain: Listener = (chainId) => {
-      // Only react for a live session: never open Core for someone who has not connected.
-      if (busy.current > 0 || !current.current) return;
-      if (String(chainId).toLowerCase() === CHAIN_ID_HEX) { void run(true); return; }
-      current.current = null;
-      setAddress(null);
-      setError("Core is on a different network. Connect again to switch back to Avalanche Fuji.");
-    };
-    injected.on?.("accountsChanged", onAccounts);
-    injected.on?.("chainChanged", onChain);
-    return () => {
-      alive = false;
-      injected.removeListener?.("accountsChanged", onAccounts);
-      injected.removeListener?.("chainChanged", onChain);
-    };
+      const onAccounts: Listener = (accounts) => {
+        if (busy.current > 0) return; // our own connect is already handling this
+        if (Array.isArray(accounts) && accounts.length > 0) void run(true);
+        else { current.current = null; setAddress(null); }
+      };
+      const onChain: Listener = (chainId) => {
+        // Only react for a live session: never open Core for someone who has not connected.
+        if (busy.current > 0 || !current.current) return;
+        if (String(chainId).toLowerCase() === CHAIN_ID_HEX) { void run(true); return; }
+        current.current = null;
+        setAddress(null);
+        setError("Core is on a different network. Connect again to switch back to Avalanche Fuji.");
+      };
+      injected.on?.("accountsChanged", onAccounts);
+      injected.on?.("chainChanged", onChain);
+      cleanup = () => {
+        injected.removeListener?.("accountsChanged", onAccounts);
+        injected.removeListener?.("chainChanged", onChain);
+      };
+    })();
+    return () => { alive = false; cleanup(); };
   }, [run]);
 
   const connect = useCallback(() => run(false), [run]);
