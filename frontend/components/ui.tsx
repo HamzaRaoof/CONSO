@@ -182,7 +182,7 @@ type ButtonProps = {
 export function Button({ variant = "primary", size = "md", full, loading, icon, href, children, disabled, ...rest }: ButtonProps) {
   const cls = cx(
     "inline-flex items-center justify-center gap-2 rounded-pill font-medium transition-opacity select-none",
-    size === "md" ? "h-12 px-6 text-body" : "h-10 px-4 text-small",
+    size === "md" ? "h-12 px-6 text-body" : "h-11 px-4 text-small",
     full && "w-full",
     variant === "primary" && "bg-ink text-bg active:opacity-80",
     variant === "ghost" && "border border-line-soft bg-tint text-ink active:bg-line-soft",
@@ -256,8 +256,8 @@ export function TxBanner({ state, onRetry, onDismiss }: { state: ActionState; on
     <div role="status" aria-live="polite" className={cx("rise flex items-start gap-3 rounded-card border p-4 text-small", tone)}>
       <span className="mt-0.5 shrink-0">{state.status === "pending" ? <Spinner /> : <Icon name={state.status === "success" ? "check" : "alert"} size={18} />}</span>
       <span className="min-w-0 flex-1 break-words">{state.message}</span>
-      {state.status === "error" && onRetry && <button type="button" onClick={onRetry} className="shrink-0 font-medium underline underline-offset-4">Try again</button>}
-      {state.status === "success" && onDismiss && <button type="button" onClick={onDismiss} className="shrink-0 font-medium">Done</button>}
+      {state.status === "error" && onRetry && <button type="button" onClick={onRetry} className="-my-3 inline-flex min-h-11 shrink-0 items-center px-1 font-medium underline underline-offset-4">Try again</button>}
+      {state.status === "success" && onDismiss && <button type="button" onClick={onDismiss} className="-my-3 inline-flex min-h-11 shrink-0 items-center px-1 font-medium">Done</button>}
     </div>
   );
 }
@@ -293,5 +293,5 @@ export function Assurance({ children, icon = "lock" }: { children: React.ReactNo
 /** Link to a transaction on the explorer. */
 export function ProofLink({ href, children = "View proof" }: { href?: string; children?: React.ReactNode }) {
   if (!href) return null;
-  return <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-small font-medium text-ink underline underline-offset-4">{children}<Icon name="external" size={14} /></a>;
+  return <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-small font-medium text-ink underline underline-offset-4">{children}<Icon name="external" size={14} /></a>;
 }
