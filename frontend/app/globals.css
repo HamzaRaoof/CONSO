@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* Conso design system. Derived from the Paymark reference: near-black canvas,
+   hairline-bordered dark cards, white pill buttons, one warm coral accent. */
+@theme inline {
+  --color-bg: #0e0e0e;
+  --color-surface: #141414;
+  --color-raised: #1b1b1b;
+  --color-tint: rgba(255, 255, 255, 0.05);
+  --color-line: #2c2c2c;
+  --color-line-soft: rgba(255, 255, 255, 0.1);
+  --color-ink: #ffffff;
+  --color-ink-soft: rgba(255, 255, 255, 0.8);
+  --color-muted: #acafb9;
+  --color-faint: #606165;
+  --color-accent: #ff8975;
+  --color-accent-soft: rgba(255, 137, 117, 0.14);
+  --color-positive: #8fd9a8;
+  --color-positive-soft: rgba(143, 217, 168, 0.14);
+  --color-warn: #f2c27a;
+  --color-warn-soft: rgba(242, 194, 122, 0.14);
+
+  --radius-card: 20px;
+  --radius-panel: 32px;
+  --radius-field: 18px;
+  --radius-pill: 100px;
+
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: 36px;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: 26px;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.02em;
+  --text-heading: 20px;
+  --text-heading--line-height: 1.2;
+  --text-heading--letter-spacing: -0.02em;
+  --text-lead: 18px;
+  --text-lead--line-height: 1.4;
+  --text-body: 16px;
+  --text-body--line-height: 1.5;
+  --text-small: 14px;
+  --text-small--line-height: 1.45;
+  --text-micro: 12px;
+  --text-micro--line-height: 1.4;
+}
+
+html { background: var(--color-bg); color-scheme: dark; }
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Warm haze behind the top of a screen, as on the reference hero. */
+.glow {
+  background:
+    radial-gradient(60% 45% at 20% 0%, rgba(190, 150, 255, 0.28), transparent 70%),
+    radial-gradient(55% 40% at 85% 5%, rgba(255, 137, 117, 0.22), transparent 70%);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+@keyframes shimmer { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+.skeleton { background: var(--color-tint); border-radius: 12px; animation: shimmer 1.4s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { animation: spin 0.8s linear infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.25s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .spinner, .rise { animation: none; }
+}
+
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
