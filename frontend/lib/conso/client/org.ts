@@ -1,5 +1,5 @@
 import { ethers } from "ethers";
-import { ADDR, CATEGORIES, CHAIN_ID_HEX, CategoryKey, RPC_URL, contracts, readProvider } from "../shared";
+import { ADDR, CATEGORIES, CHAIN_ID_HEX, CategoryKey, RPC_URL, contracts, readProvider, settled } from "../shared";
 import { signedCall } from "./api";
 import { listRequests } from "./contributor";
 
@@ -12,18 +12,25 @@ export async function connectCore() {
   const injected = window.avalanche ?? window.ethereum;
   if (!injected) throw new Error("Core wallet not found. Install Core and reload.");
   await injected.request({ method: "eth_requestAccounts" });
+  // Declining the switch leaves Core on another network: say so, and do not open a second prompt.
+  const declined = (e: any) => {
+    if (e?.code === 4001 || e?.code === "ACTION_REJECTED") throw new Error("Core is on a different network. Switch to Avalanche Fuji to continue.");
+  };
   try {
     await injected.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] });
-  } catch {
-    await injected.request({ method: "wallet_addEthereumChain", params: [{ chainId: CHAIN_ID_HEX, chainName: "Avalanche Fuji C-Chain", rpcUrls: [RPC_URL],
-      nativeCurrency: { name: "AVAX", symbol: "AVAX", decimals: 18 }, blockExplorerUrls: ["https://testnet.snowtrace.io"] }] });
+  } catch (e) {
+    declined(e);
+    try {
+      await injected.request({ method: "wallet_addEthereumChain", params: [{ chainId: CHAIN_ID_HEX, chainName: "Avalanche Fuji C-Chain", rpcUrls: [RPC_URL],
+        nativeCurrency: { name: "AVAX", symbol: "AVAX", decimals: 18 }, blockExplorerUrls: ["https://testnet.snowtrace.io"] }] });
+    } catch (e2) { declined(e2); throw e2; }
   }
   signer = await new ethers.BrowserProvider(injected).getSigner();
   return { address: await signer.getAddress() };
 }
 
 const need = () => { if (!signer) throw new Error("Connect your Core wallet first"); return signer; };
-const tx = async (p: Promise<ethers.ContractTransactionResponse>) => (await (await p).wait())!;
+const tx = async (p: Promise<ethers.ContractTransactionResponse>) => settled((await (await p).wait())!);
 export const connectedAddress = async () => (signer ? signer.getAddress() : null);
 export const isAdmin = async () => (await connectedAddress())?.toLowerCase() === ADDR.admin.toLowerCase();
 
@@ -34,9 +41,12 @@ export async function registerOrg(form: OrgForm) {
   const s = need();
   if (!form.acceptedAgreement) throw new Error("Accept the data-use agreement to continue");
   const details = JSON.stringify(form);
-  const receipt = await tx(contracts(s).registry.register(form.name, ethers.id(details)));
-  await signedCall(s, "POST", "/api/org", "org.put", await s.getAddress(), { details });
-  return { txHash: receipt.hash };
+  const address = await s.getAddress();
+  // If an earlier attempt already registered on-chain, only the details still need saving.
+  const existing = await contracts(readProvider()).registry.getOrg(address);
+  const receipt = Number(existing.status) === 0 ? await tx(contracts(s).registry.register(form.name, ethers.id(details))) : undefined;
+  await signedCall(s, "POST", "/api/org", "org.put", address, { details });
+  return { txHash: receipt?.hash };
 }
 
 export async function orgStatus(address?: string) {
@@ -46,6 +56,9 @@ export async function orgStatus(address?: string) {
   return { address: a, name: o.name as string, status: (["None", "Pending", "Verified", "Revoked"] as const)[Number(o.status)],
     stake: ethers.formatEther(o.stake), minStake: ethers.formatEther(min), balance: ethers.formatEther(bal), active: active as boolean };
 }
+
+/** The smallest group the protocol accepts for a request (3 on the test network). */
+export const groupFloor = async () => Number(await contracts(readProvider()).escrow.MIN_GROUP_FLOOR());
 
 /** Demo only: 5,000 test CONSO, once per hour. */
 export async function getTestTokens() { return { txHash: (await tx(contracts(need()).token.faucet())).hash }; }

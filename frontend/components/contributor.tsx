@@ -1,8 +1,9 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { RequestView } from "@/lib/conso/client/contributor";
 import { daysLeft, fmt, fmtDate } from "@/lib/hooks";
-import { Assurance, Badge, Card, Icon, LinkCard, Progress, ProofLink, Spinner, TabBar, type Tab, type Tone } from "@/components/ui";
+import { Assurance, Badge, Button, Card, Icon, LinkCard, Progress, ProofLink, Spinner, TabBar, type Tab, type Tone } from "@/components/ui";
 
 /* ---------- shapes returned by the contributor client ---------- */
 
@@ -26,6 +27,13 @@ export function daysLeftLabel(d: Date) {
   if (d.getTime() <= Date.now()) return "Ended";
   return n <= 1 ? "Ends within a day" : `${n} days left`;
 }
+
+/** Requests declined on this device. Declining records nothing publicly; approving stays possible from the request. */
+const DECLINED = "conso.declined";
+export const declinedIds = (): string[] => { try { return JSON.parse(localStorage.getItem(DECLINED) ?? "[]"); } catch { return []; } };
+export const markDeclined = (id: string) => {
+  try { localStorage.setItem(DECLINED, JSON.stringify([...new Set([...declinedIds(), id])])); } catch { /* storage unavailable */ }
+};
 
 /** The cap the progress bar counts towards: the minimum group, then the full group once that is passed. */
 export const approvalCap = (r: Pick<RequestView, "approvals" | "minGroup" | "contributorsWanted">) =>
@@ -69,7 +77,7 @@ export function ContributorTabs() {
 /** Quiet text link with a full-height touch target, for section headers. */
 export function QuietLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex min-h-11 items-center text-small font-medium text-ink-soft underline underline-offset-4">
+    <Link href={href} className="inline-flex min-h-11 min-w-11 items-center justify-center text-small font-medium text-ink-soft underline underline-offset-4">
       {children}
     </Link>
   );
@@ -88,10 +96,18 @@ export function RefreshButton({ onRefresh, busy }: { onRefresh: () => void; busy
 /* ---------- request card ---------- */
 
 /** One request, as shown on Home and the Requests list. `quiet` is the compact form for past requests. */
-export function RequestCard({ request: r, quiet }: { request: RequestView; quiet?: boolean }) {
+export function RequestCard({ request: r, quiet, onDecline }: { request: RequestView; quiet?: boolean; onDecline?: (id: string) => void }) {
   const cap = approvalCap(r);
+  const href = `/contributor/requests/${r.id}`;
+  const [declined, setDeclined] = useState(false);
+  // Read the device after mount so the first render matches the server.
+  useEffect(() => { setDeclined(declinedIds().includes(r.id)); }, [r.id]);
+  const undecided = !quiet && isOpen(r) && r.myPermission !== "Active";
+  const decline = () => { markDeclined(r.id); setDeclined(true); onDecline?.(r.id); };
+
   return (
-    <LinkCard href={`/contributor/requests/${r.id}`} className={quiet ? "opacity-80" : undefined}>
+    <div className="flex flex-col gap-2">
+    <LinkCard href={href} className={quiet ? "opacity-80" : undefined}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 break-words text-small font-medium text-ink-soft">{r.orgName}</span>
         {r.verified && <Badge tone="positive" icon="check">Verified</Badge>}
@@ -125,9 +141,19 @@ export function RequestCard({ request: r, quiet }: { request: RequestView; quiet
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <RequestStatusBadge status={r.status} />
         <MyPermissionBadge permission={r.myPermission} />
+        {undecided && declined && <Badge>You declined</Badge>}
         {quiet && <span className="tabular ml-auto text-small text-muted">{fmt(r.reward)} CONSO</span>}
       </div>
     </LinkCard>
+
+    {/* Approve opens the request, where the permission is read and confirmed. Ghost-styled so a list never shows several white pills. */}
+    {undecided && (
+      <div className="flex gap-2">
+        <div className="flex-1"><Button full size="sm" variant="ghost" href={href}>{declined ? "Review again" : "Approve"}<Icon name="chevron" size={16} /></Button></div>
+        {!declined && <div className="flex-1"><Button full size="sm" variant="ghost" onClick={decline}>Decline</Button></div>}
+      </div>
+    )}
+    </div>
   );
 }
 
@@ -140,7 +166,7 @@ export function UsageEntry({ entry: u }: { entry: UsageView }) {
         {u.orgName} used your {u.category.toLowerCase()} data for {lowerFirst(u.purpose)}
       </p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <span className="tabular text-lead font-medium text-accent">+{fmt(u.reward)} CONSO</span>
+        <span className="tabular text-lead font-medium text-accent">You earned {fmt(u.reward)} CONSO</span>
         <span className="text-small text-muted">{fmtDate(u.date)}</span>
       </div>
       {u.proofUrl && <div className="mt-3 flex min-h-11 items-center border-t border-line pt-3"><ProofLink href={u.proofUrl} /></div>}

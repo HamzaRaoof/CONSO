@@ -9,13 +9,19 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [loading, setLoading] = useState(true);
   const fnRef = useRef(fn);
   fnRef.current = fn;
+  const has = useRef(false);
   const reload = useCallback(async () => {
     setError(undefined);
-    try { setData(await fnRef.current()); } catch (e) { setError(friendlyError(e)); } finally { setLoading(false); }
+    if (!has.current) setLoading(true); // a retry after a failed first load shows the skeleton, not an empty state
+    try { setData(await fnRef.current()); has.current = true; } catch (e) { setError(friendlyError(e)); } finally { setLoading(false); }
+  }, []);
+  /** Background refresh: keeps what is on screen if the call fails. */
+  const poll = useCallback(async () => {
+    try { setData(await fnRef.current()); has.current = true; setError(undefined); } catch { /* keep the last good data */ }
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { setLoading(true); void reload(); }, deps);
-  return { data, error, loading, reload };
+  return { data, error, loading, reload, poll };
 }
 
 export type ActionState = { status: "idle" | "pending" | "success" | "error"; message?: string };

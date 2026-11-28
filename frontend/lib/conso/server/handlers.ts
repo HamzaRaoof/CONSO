@@ -24,9 +24,21 @@ const wrap = (fn: (req: Request) => Promise<Response>) => async (req: Request) =
   try { return await fn(req); } catch (e: any) {
     if (e instanceof HttpError) return json({ error: e.message }, e.status);
     console.error(e);
-    return json({ error: e?.shortMessage ?? e?.reason ?? "Server error" }, 500);
+    return json({ error: e?.shortMessage ?? e?.reason ?? e?.message ?? "Server error" }, 500);
   }
 };
+/**
+ * The public RPC can answer from a node a block or two behind the client's transaction.
+ * Re-read for a few seconds until the expected state shows up; returns the last value read.
+ */
+async function eventually<T>(read: () => Promise<T>, ok: (v: T) => boolean): Promise<T | undefined> {
+  let v: T | undefined;
+  for (let i = 0; i < 6; i++) {
+    try { v = await read(); if (ok(v)) return v; } catch { /* not visible on this node yet */ }
+    if (i < 5) await new Promise((r) => setTimeout(r, 1000));
+  }
+  return v;
+}
 const idOf = (v: unknown) => { if (!/^\d+$/.test(String(v))) throw new HttpError(400, "Bad id"); return String(v); };
 
 /** POST /api/fund — gives a new vault a little test AVAX so it can transact. */
@@ -36,16 +48,25 @@ export const fund = wrap(async (req) => {
   const r = runner();
   const min = ethers.parseEther("0.0003");
   if ((await r.provider!.getBalance(address)) >= min) return json({ funded: false });
-  const t = await r.sendTransaction({ to: address, value: ethers.parseEther("0.001") });
-  await t.wait();
-  return json({ funded: true, txHash: t.hash });
+  // Vaults created seconds apart can be handed the same nonce; a short retry sorts that out.
+  for (let i = 0; ; i++) {
+    try {
+      const t = await r.sendTransaction({ to: address, value: ethers.parseEther("0.001") });
+      await t.wait();
+      return json({ funded: true, txHash: t.hash });
+    } catch (e) {
+      if (i >= 3) throw e;
+      await new Promise((res) => setTimeout(res, 1500));
+    }
+  }
 });
 
 /** POST/DELETE /api/data — ciphertext only; the server never sees the key here. */
 export const dataPut = wrap(async (req) => {
   const b = await req.json(); const dataId = idOf(b.dataId); const a = auth(b, "data.put", dataId);
-  const item = await contracts(provider()).vault.getItem(dataId);
-  if (lc(item.owner) !== a) throw new HttpError(403, "Not your data");
+  const vault = contracts(provider()).vault;
+  const item = await eventually(() => vault.getItem(dataId), (i) => lc(i.owner) === a);
+  if (!item || lc(item.owner) !== a) throw new HttpError(403, "Not your data");
   if (typeof b.ciphertext !== "string" || b.ciphertext.length > 20_000) throw new HttpError(400, "Bad payload");
   await putJson(`data/${dataId}.json`, { owner: a, ciphertext: b.ciphertext, iv: b.iv });
   return json({ ok: true });
@@ -61,9 +82,14 @@ export const dataDelete = wrap(async (req) => {
 /** POST/DELETE /api/key — key released to the compute node for one request; removed on revoke. */
 export const keyPut = wrap(async (req) => {
   const b = await req.json(); const requestId = idOf(b.requestId); const a = auth(b, "key.put", requestId);
-  const consent = await contracts(provider()).vault.getConsent(requestId, a);
-  if (Number(consent.status) !== 1 || consent.dataId.toString() !== idOf(b.dataId)) throw new HttpError(403, "No active permission");
-  await putJson(`keys/${requestId}/${a}.json`, { dataId: idOf(b.dataId), key: b.key, salt: b.salt });
+  const dataId = idOf(b.dataId);
+  const vault = contracts(provider()).vault;
+  const granted = (c: any) => Number(c.status) === 1 && c.dataId.toString() === dataId;
+  const consent = await eventually(() => vault.getConsent(requestId, a), granted);
+  if (!consent || !granted(consent)) throw new HttpError(403, "No active permission");
+  // Catch a missing record now, at approval time, not later when the whole group's run would fail.
+  if (!(await getJson(`data/${dataId}.json`))) throw new HttpError(409, "Your data was not saved. Add it again.");
+  await putJson(`keys/${requestId}/${a}.json`, { dataId, key: b.key, salt: b.salt });
   return json({ ok: true });
 });
 export const keyDelete = wrap(async (req) => {
@@ -100,7 +126,8 @@ export const run = wrap(async (req) => {
   const requestId = idOf((await req.json()).requestId);
   const r = runner();
   const c = contracts(r);
-  const request = await c.escrow.getRequest(requestId);
+  const request = await eventually(() => c.escrow.getRequest(requestId), (q) => q.runRequested || Number(q.status) !== 0);
+  if (!request) throw new HttpError(409, "Request not found");
   if (Number(request.status) !== 0) throw new HttpError(409, "Request is not open");
   if (!request.runRequested) throw new HttpError(409, "The organization has not requested the run");
   const contributors: string[] = await c.vault.getConsenters(requestId);
@@ -121,7 +148,10 @@ export const run = wrap(async (req) => {
 
   const n = records.length;
   const avg = (f: (r: EyeRecord) => number) => (records.reduce((s, x) => s + Number(f(x)), 0) / n).toFixed(1);
-  const result = `Average eye pressure: ${avg((x) => x.eyePressure)} mmHg; average years since diagnosis: ${avg((x) => x.yearsSinceDiagnosis)}; across ${n} contributors`;
+  // Report only what the organization asked for (and contributors were shown under "Data used").
+  const parts = [`Average eye pressure: ${avg((x) => x.eyePressure)} mmHg`];
+  if (String(request.fieldsWanted).includes("years since diagnosis")) parts.push(`average years since diagnosis: ${avg((x) => x.yearsSinceDiagnosis)}`);
+  const result = `${parts.join("; ")} across ${n} contributor${n === 1 ? "" : "s"}`;
   const resultHash = ethers.solidityPackedKeccak256(["bytes32", "string"], [request.queryHash, result]);
   const receipt = await (await c.escrow.complete(requestId, resultHash, result)).wait();
   return json({ result, cohort: n, txHash: receipt!.hash });

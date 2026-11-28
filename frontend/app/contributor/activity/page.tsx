@@ -1,15 +1,19 @@
 "use client";
 import { usageLog } from "@/lib/conso/client/contributor";
+import { useState } from "react";
 import { useAsync } from "@/lib/hooks";
 import { Assurance, Button, EmptyState, ErrorState, Screen, SkeletonCards } from "@/components/ui";
-import { ContributorTabs, UsageEntry, type UsageView } from "@/components/contributor";
+import { ContributorTabs, RefreshButton, UsageEntry, type UsageView } from "@/components/contributor";
 
 export default function ActivityPage() {
   const log = useAsync<UsageView[]>(usageLog);
   const entries = log.data ?? [];
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => { setRefreshing(true); await log.reload(); setRefreshing(false); };
 
   return (
-    <Screen title="Activity" subtitle="Every time your data was used, by whom, and why." tabs={<ContributorTabs />}>
+    <Screen title="Activity" subtitle="Every time your data was used, by whom, and why." tabs={<ContributorTabs />}
+      action={<RefreshButton onRefresh={refresh} busy={refreshing} />}>
       {log.loading ? (
         <SkeletonCards count={3} />
       ) : log.error ? (
@@ -29,7 +33,7 @@ export default function ActivityPage() {
               </li>
             ))}
           </ol>
-          <Assurance icon="shield">Each entry links to its proof on the public record.</Assurance>
+          {entries.some((u) => u.proofUrl) && <Assurance icon="shield">Each entry links to its proof on the public record.</Assurance>}
         </>
       )}
     </Screen>

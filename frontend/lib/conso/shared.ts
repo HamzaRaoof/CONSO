@@ -22,6 +22,17 @@ export const categoryLabel = (id: string) =>
 
 export const readProvider = () => new ethers.JsonRpcProvider(RPC_URL, CHAIN_ID, { staticNetwork: true });
 
+/**
+ * The public RPC answers from nodes that can trail each other by a block or two.
+ * After a transaction is mined, wait until the network is two blocks past it so the
+ * next read (or the next transaction's estimate) sees its effect.
+ */
+export async function settled(r: ethers.TransactionReceipt) {
+  const p = readProvider();
+  for (let i = 0; i < 16 && (await p.getBlockNumber().catch(() => 0)) < r.blockNumber + 2; i++) await new Promise((res) => setTimeout(res, 500));
+  return r;
+}
+
 export function contracts(runner: ethers.ContractRunner) {
   return {
     token: new ethers.Contract(ADDR.ConsoToken, tokenAbi, runner),

@@ -1,8 +1,9 @@
 "use client";
+import { useEffect, useState } from "react";
 import { listData, listRequests, summary, usageLog } from "@/lib/conso/client/contributor";
 import { fmt, useAsync } from "@/lib/hooks";
 import { Button, Card, EmptyState, ErrorState, Icon, LinkCard, Screen, SectionTitle, SkeletonCards, Stat } from "@/components/ui";
-import { ContributorTabs, IconWell, QuietLink, RequestCard, UsageEntry, isOpen, type DataItem, type UsageView } from "@/components/contributor";
+import { ContributorTabs, IconWell, QuietLink, RefreshButton, RequestCard, UsageEntry, declinedIds, isOpen, type DataItem, type UsageView } from "@/components/contributor";
 
 export default function ContributorHomePage() {
   const sum = useAsync(summary);
@@ -10,12 +11,31 @@ export default function ContributorHomePage() {
   const reqs = useAsync(listRequests);
   const log = useAsync<UsageView[]>(usageLog);
 
+  const [refreshing, setRefreshing] = useState(false);
+  const [, setDeclinedTick] = useState(0);
+
+  const refresh = async () => {
+    setRefreshing(true);
+    await Promise.all([sum.reload(), data.reload(), reqs.reload(), log.reload()]);
+    setRefreshing(false);
+  };
+
+  // Rewards and new requests arrive from other people's actions, so keep this screen fresh while it is open.
+  const { poll: pollSum } = sum, { poll: pollReqs } = reqs, { poll: pollLog } = log;
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") { void pollSum(); void pollReqs(); void pollLog(); }
+    }, 10_000);
+    return () => clearInterval(t);
+  }, [pollSum, pollReqs, pollLog]);
+
   const noData = !data.loading && !data.error && (data.data?.length ?? 0) === 0;
-  const fresh = (reqs.data ?? []).filter((r) => r.myPermission === "None" && isOpen(r)).slice(0, 2);
+  const declined = declinedIds();
+  const fresh = (reqs.data ?? []).filter((r) => r.myPermission === "None" && isOpen(r) && !declined.includes(r.id)).slice(0, 2);
   const recent = (log.data ?? []).slice(0, 3);
 
   return (
-    <Screen title="Your vault" tabs={<ContributorTabs />}>
+    <Screen title="Your vault" tabs={<ContributorTabs />} action={<RefreshButton onRefresh={refresh} busy={refreshing} />}>
       {noData && (
         <Card className="rise">
           <div className="flex items-start gap-3">
@@ -71,7 +91,7 @@ export default function ContributorHomePage() {
             : <Button variant="ghost" href="/contributor/requests">View all requests</Button>} />
       ) : (
         <div className="flex flex-col gap-3">
-          {fresh.map((r) => <RequestCard key={r.id} request={r} />)}
+          {fresh.map((r) => <RequestCard key={r.id} request={r} onDecline={() => setDeclinedTick((n) => n + 1)} />)}
         </div>
       )}
 

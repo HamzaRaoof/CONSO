@@ -4,13 +4,12 @@ import { useRouter } from "next/navigation";
 import { ConnectGate, useCore } from "@/components/core";
 import { AccountBadge, Group, Notice, OrgTabs, isAmount, toInt } from "@/components/org";
 import { Button, Card, Checkbox, Choice, ErrorState, Field, Input, Row, Screen, SectionTitle, SkeletonCards, Stat, Textarea, TxBanner } from "@/components/ui";
-import { createRequest, orgStatus, requestCost, type RequestForm } from "@/lib/conso/client/org";
+import { createRequest, groupFloor, orgStatus, requestCost, type RequestForm } from "@/lib/conso/client/org";
 import { fmt, useAction, useAsync } from "@/lib/hooks";
 
 type OrgStatus = Awaited<ReturnType<typeof orgStatus>>;
 
-/** Smallest group the protocol accepts for a request, and the most contributors one request can hold. */
-const GROUP_FLOOR = 3;
+/** The most contributors one request can hold. The smallest group is read from the protocol. */
 const MAX_CONTRIBUTORS = 200;
 const MAX_DAYS = 365;
 
@@ -30,8 +29,11 @@ export default function NewRequestPage() {
 
 function NewRequest() {
   const { address } = useCore();
-  const s = useAsync(() => orgStatus(address ?? undefined), [address]);
-  const org = s.data;
+  const s = useAsync(async () => {
+    const [org, floor] = await Promise.all([orgStatus(address ?? undefined), groupFloor()]);
+    return { org, floor };
+  }, [address]);
+  const org = s.data?.org;
 
   return (
     <Screen title="Create a request" subtitle="Say what you need and why. Contributors decide whether to give permission."
@@ -43,7 +45,7 @@ function NewRequest() {
       ) : !org.active ? (
         <Blocked org={org} />
       ) : (
-        <RequestFormView org={org} />
+        <RequestFormView org={org} floor={s.data!.floor} />
       )}
     </Screen>
   );
@@ -63,29 +65,29 @@ function Blocked({ org }: { org: OrgStatus }) {
   );
 }
 
-function RequestFormView({ org }: { org: OrgStatus }) {
+function RequestFormView({ org, floor }: { org: OrgStatus; floor: number }) {
   const router = useRouter();
   const a = useAction();
   const [category, setCategory] = useState<RequestForm["category"]>("eye-health");
   const [purpose, setPurpose] = useState("");
   const [fields, setFields] = useState<string[]>(FIELDS.map((f) => f.value));
   const [reward, setReward] = useState("25");
-  const [minGroup, setMinGroup] = useState(String(GROUP_FLOOR));
-  const [wanted, setWanted] = useState("3");
+  const [minGroup, setMinGroup] = useState(String(floor));
+  const [wanted, setWanted] = useState(String(floor));
   const [days, setDays] = useState("30");
   const [tried, setTried] = useState(false);
 
   const group = toInt(minGroup);
   const contributors = toInt(wanted);
   const duration = toInt(days);
-  const groupOk = group >= GROUP_FLOOR && group <= MAX_CONTRIBUTORS;
+  const groupOk = group >= floor && group <= MAX_CONTRIBUTORS;
   const errors = {
     purpose: purpose.trim() ? undefined : "Describe what the data will be used for",
     fields: fields.length > 0 ? undefined : "Choose at least one data field",
     reward: isAmount(reward) ? undefined : "Enter a reward greater than 0",
-    minGroup: groupOk ? undefined : `Enter a whole number between ${GROUP_FLOOR} and ${MAX_CONTRIBUTORS}`,
-    wanted: contributors >= (groupOk ? group : GROUP_FLOOR) && contributors <= MAX_CONTRIBUTORS
-      ? undefined : `Enter a whole number between ${groupOk ? group : GROUP_FLOOR} and ${MAX_CONTRIBUTORS}`,
+    minGroup: groupOk ? undefined : `Enter a whole number between ${floor} and ${MAX_CONTRIBUTORS}`,
+    wanted: contributors >= (groupOk ? group : floor) && contributors <= MAX_CONTRIBUTORS
+      ? undefined : `Enter a whole number between ${groupOk ? group : floor} and ${MAX_CONTRIBUTORS}`,
     days: duration >= 1 && duration <= MAX_DAYS ? undefined : `Enter a whole number of days between 1 and ${MAX_DAYS}`,
   };
   const valid = Object.values(errors).every((e) => !e);
@@ -134,10 +136,10 @@ function RequestFormView({ org }: { org: OrgStatus }) {
         <Field label="Reward per contributor (CONSO)" error={errors.reward}>
           <Input inputMode="decimal" value={reward} onChange={(e) => setReward(e.target.value)} disabled={a.pending} />
         </Field>
-        <Field label="Minimum group size" hint="Results are only produced for groups at least this large." error={errors.minGroup}>
+        <Field label="Minimum group size" hint={`Results are only produced for groups at least this large. The protocol minimum is ${floor}.`} error={errors.minGroup}>
           <Input inputMode="numeric" value={minGroup} onChange={(e) => setMinGroup(e.target.value)} disabled={a.pending} />
         </Field>
-        <Field label="Contributors wanted" hint={`At least the group size, up to ${MAX_CONTRIBUTORS}.`} error={errors.wanted}>
+        <Field label="Contributors wanted" hint={`Minimum ${groupOk ? group : floor}, up to ${MAX_CONTRIBUTORS}.`} error={errors.wanted}>
           <Input inputMode="numeric" value={wanted} onChange={(e) => setWanted(e.target.value)} disabled={a.pending} />
         </Field>
         <Field label="Duration (days)" hint="Contributors can approve until the request expires." error={errors.days}>

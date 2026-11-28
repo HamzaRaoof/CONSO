@@ -148,13 +148,13 @@ function Registered({ org, reload }: { org: OrgStatus; reload: () => Promise<voi
         </div>
       </Card>
 
+      {org.active && <Button full icon="plus" href="/org/requests/new">Create a request</Button>}
+
       {org.status === "Verified" && !org.active && (
         <Notice>Staking is required before posting requests. Stake at least {fmt(org.minStake)} CONSO below.</Notice>
       )}
 
       {canStake && <Funds org={org} reload={reload} />}
-
-      {org.active && <Button full icon="plus" href="/org/requests/new">Create a request</Button>}
     </>
   );
 }

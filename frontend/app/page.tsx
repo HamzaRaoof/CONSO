@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createVault, hasVault } from "@/lib/conso/client/contributor";
+import { createVault, hasVault, parkVault } from "@/lib/conso/client/contributor";
 import { useAction } from "@/lib/hooks";
 import { Assurance, Button, Screen, TxBanner } from "@/components/ui";
 
@@ -39,13 +39,20 @@ export default function WelcomePage() {
         <div className="mt-auto flex flex-col gap-3 pt-10">
           <TxBanner state={a.state} onRetry={a.retry} />
           {exists ? (
-            <Button full onClick={() => router.push("/contributor")}>Open my vault</Button>
+            <>
+              <Button full onClick={() => router.push("/contributor")}>Open my vault</Button>
+              {/* Demo only: lets one browser play several contributors. The current vault's key is kept on the device. */}
+              <button type="button" onClick={() => { parkVault(); setExists(false); }}
+                className="mx-auto inline-flex min-h-11 items-center text-small text-muted underline underline-offset-4">
+                Start another vault (demo)
+              </button>
+            </>
           ) : (
             <Button full loading={a.pending} onClick={create}>Create anonymous vault</Button>
           )}
           <nav aria-label="Other roles" className="flex items-center justify-center gap-6">
             <Link href="/org" className="inline-flex min-h-11 items-center text-small text-muted underline underline-offset-4">I&apos;m an organization</Link>
-            <Link href="/admin" className="inline-flex min-h-11 items-center text-small text-muted underline underline-offset-4">Admin</Link>
+            <Link href="/admin" className="inline-flex min-h-11 min-w-11 items-center justify-center text-small text-muted underline underline-offset-4">Admin</Link>
           </nav>
         </div>
       </div>

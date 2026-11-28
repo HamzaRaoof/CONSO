@@ -5,7 +5,7 @@ import { approveRequest, listData, listRequests, revokePermission } from "@/lib/
 import { fmt, fmtDate, useAction, useAsync } from "@/lib/hooks";
 import { Assurance, Badge, Button, Card, EmptyState, ErrorState, Progress, Row, Screen, SkeletonCards, TxBanner } from "@/components/ui";
 import {
-  ContributorTabs, IconWell, MyPermissionBadge, QuietLink, RefreshButton, RequestStatusBadge, approvalCap, daysLeftLabel, isOpen, type DataItem,
+  IconWell, MyPermissionBadge, QuietLink, RefreshButton, RequestStatusBadge, approvalCap, daysLeftLabel, isOpen, markDeclined, type DataItem,
 } from "@/components/contributor";
 
 const closedNote: Record<string, string> = {
@@ -32,6 +32,9 @@ export default function RequestDetailPage() {
     else router.push("/contributor/requests");
   };
 
+  // Declining records nothing publicly: it is remembered on this device, and approving stays possible here.
+  const decline = () => { markDeclined(id); goBack(); };
+
   const approve = () =>
     void a.run(async () => { await approveRequest(id); await reqs.reload(); },
       { pending: "Securing your permission…", success: "Permission recorded. You'll be rewarded when your data is used." });
@@ -41,14 +44,14 @@ export default function RequestDetailPage() {
       { pending: "Revoking your permission…", success: "Permission revoked. Your data will not be used for this request." });
 
   if (reqs.loading) {
-    return <Screen back tabs={<ContributorTabs />}><SkeletonCards count={3} /></Screen>;
+    return <Screen back><SkeletonCards count={3} /></Screen>;
   }
   if (reqs.error) {
-    return <Screen back tabs={<ContributorTabs />}><ErrorState message={reqs.error} onRetry={reqs.reload} /></Screen>;
+    return <Screen back><ErrorState message={reqs.error} onRetry={reqs.reload} /></Screen>;
   }
   if (!r) {
     return (
-      <Screen back tabs={<ContributorTabs />}>
+      <Screen back>
         <EmptyState icon="inbox" title="Request not found" body="It may have been removed. You can see every request in the list."
           action={<Button variant="ghost" href="/contributor/requests">Back to requests</Button>} />
       </Screen>
@@ -64,7 +67,7 @@ export default function RequestDetailPage() {
   const cap = approvalCap(r);
 
   return (
-    <Screen back tabs={<ContributorTabs />} action={<RefreshButton onRefresh={refresh} busy={refreshing} />}>
+    <Screen back action={<RefreshButton onRefresh={refresh} busy={refreshing} />}>
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="min-w-0 break-words text-body font-medium text-ink-soft">{r.orgName}</span>
@@ -92,22 +95,12 @@ export default function RequestDetailPage() {
         <p className="mt-2 break-words text-body text-ink">
           You allow {r.orgName} to include your {category} data in one combined calculation for this purpose. They receive a combined result only, never your individual readings.
         </p>
+        <p className="mt-3 break-words text-small text-muted">
+          Data used: {r.fieldsWanted.length ? r.fieldsWanted.join(", ") : category} · Reward: <span className="tabular font-medium text-accent">{fmt(r.reward)} CONSO</span>
+        </p>
       </Card>
 
-      <Card>
-        <Row label="Data used">
-          {r.fieldsWanted.length ? r.fieldsWanted.map((f) => <span key={f} className="block">{f}</span>) : r.category}
-        </Row>
-        <Row label="Reward"><span className="tabular font-medium text-accent">{fmt(r.reward)} CONSO</span></Row>
-        <Row label="Group rule">Only used in groups of {r.minGroup} or more</Row>
-        <Row label="Progress">{r.approvals} of {cap} approved</Row>
-        <Row label="Expires on">{fmtDate(r.expiresAt)}{open ? ` · ${daysLeftLabel(r.expiresAt).toLowerCase()}` : ""}</Row>
-        <Row label="Status"><RequestStatusBadge status={r.status} /></Row>
-        <div className="mt-4">
-          <Progress value={r.approvals} max={cap} />
-        </div>
-      </Card>
-
+      {/* The decision sits directly under the permission text so it is on screen without scrolling. */}
       <TxBanner state={a.state} onRetry={a.retry} onDismiss={a.reset} />
 
       {active ? (
@@ -155,14 +148,14 @@ export default function RequestDetailPage() {
                   <Button full href="/contributor/add" icon="plus">Add data</Button>
                 </div>
               </Card>
-              <Button full variant="ghost" onClick={goBack}>Decline</Button>
+              <Button full variant="ghost" onClick={decline}>Decline</Button>
             </>
           ) : (
             <>
               <Button full loading={a.pending || data.loading} onClick={approve}>
                 {r.myPermission === "Revoked" ? "Approve again" : "Approve"}
               </Button>
-              <Button full variant="ghost" disabled={a.pending} onClick={goBack}>Decline</Button>
+              <Button full variant="ghost" disabled={a.pending} onClick={decline}>Decline</Button>
               <Assurance>You can revoke this permission at any time.</Assurance>
             </>
           )}
@@ -176,6 +169,20 @@ export default function RequestDetailPage() {
           <p className="mt-3 text-small text-muted">{closedNote[r.status] ?? "This request is closed."}</p>
         </Card>
       )}
+
+      <Card>
+        <Row label="Data used">
+          {r.fieldsWanted.length ? r.fieldsWanted.map((f) => <span key={f} className="block">{f}</span>) : r.category}
+        </Row>
+        <Row label="Reward"><span className="tabular font-medium text-accent">{fmt(r.reward)} CONSO</span></Row>
+        <Row label="Group rule">Only used in groups of {r.minGroup} or more</Row>
+        <Row label="Progress">{r.approvals} of {cap} approved</Row>
+        <Row label="Expires on">{fmtDate(r.expiresAt)}{open ? ` · ${daysLeftLabel(r.expiresAt).toLowerCase()}` : ""}</Row>
+        <Row label="Status"><RequestStatusBadge status={r.status} /></Row>
+        <div className="mt-4">
+          <Progress value={r.approvals} max={cap} />
+        </div>
+      </Card>
     </Screen>
   );
 }

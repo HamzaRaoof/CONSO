@@ -87,14 +87,14 @@ export function TabBar({ tabs }: { tabs: Tab[] }) {
   const path = usePathname();
   const active = [...tabs].sort((a, b) => b.href.length - a.href.length).find((t) => path === t.href || path.startsWith(t.href + "/"))?.href;
   return (
-    <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[430px] px-4 pb-[max(env(safe-area-inset-bottom),12px)]">
-      <ul className="flex items-stretch justify-between rounded-pill border border-line-soft bg-raised/90 p-1.5 backdrop-blur-xl">
+    <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[430px] px-3 pb-[max(env(safe-area-inset-bottom),12px)]">
+      <ul className="flex items-stretch justify-between rounded-pill border border-line-soft bg-raised/90 p-1 backdrop-blur-xl">
         {tabs.map((t) => {
           const on = t.href === active;
           return (
-            <li key={t.href} className="flex-1">
+            <li key={t.href} className="min-w-0 flex-1">
               <Link href={t.href} aria-current={on ? "page" : undefined}
-                className={cx("flex h-12 flex-col items-center justify-center gap-0.5 rounded-pill text-micro", on ? "bg-ink text-bg" : "text-muted")}>
+                className={cx("flex h-12 flex-col items-center justify-center gap-0.5 rounded-pill text-[11px] tracking-[-0.01em] whitespace-nowrap", on ? "bg-line-soft text-ink" : "text-muted")}>
                 <Icon name={t.icon} size={18} />
                 <span className="font-medium">{t.label}</span>
               </Link>
@@ -224,7 +224,7 @@ export function Select({ children, ...props }: Omit<React.SelectHTMLAttributes<H
 export function Checkbox({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
   return (
     <label className="flex items-start gap-3 text-small text-ink-soft">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-ink)]" />
       <span>{children}</span>
     </label>
   );

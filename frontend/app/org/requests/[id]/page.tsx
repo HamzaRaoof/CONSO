@@ -6,7 +6,7 @@ import { OrgTabs, RequestStatusBadge } from "@/components/org";
 import { Assurance, Button, Card, EmptyState, ErrorState, Progress, ProofLink, Row, Screen, SkeletonCards, TxBanner } from "@/components/ui";
 import type { RequestView } from "@/lib/conso/client/contributor";
 import { cancelRequest, myRequests, runComputation } from "@/lib/conso/client/org";
-import { EXPLORER_TX } from "@/lib/conso/shared";
+import { ADDR, EXPLORER_TX } from "@/lib/conso/shared";
 import { daysLeft, fmt, fmtDate, useAction, useAsync } from "@/lib/hooks";
 
 type RunResult = { result: string; cohort: number; txHash: string };
@@ -119,7 +119,8 @@ function Detail({ r, ran, proof, busy, run, cancel, onRun, onCancel }: {
           <p className="text-title font-medium text-ink text-balance break-words">{resultText ?? "The result has been recorded."}</p>
           <p className="tabular text-body text-ink-soft">{plural(included, "contributor")} included</p>
           <Assurance>Aggregate result only. No individual records leave the vault.</Assurance>
-          <ProofLink href={proof ? EXPLORER_TX + proof : undefined} />
+          {/* Without a saved link (another browser ran it), point at the contract's page on the public record. */}
+          <ProofLink href={proof ? EXPLORER_TX + proof : `https://testnet.snowtrace.io/address/${ADDR.RequestEscrow}`} />
         </Card>
       )}
 

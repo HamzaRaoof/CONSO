@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { summary, usageLog, vaultAddress } from "@/lib/conso/client/contributor";
 import { fmt, fmtDate, shortAddr, useAsync } from "@/lib/hooks";
 import { Button, Card, EmptyState, ErrorState, ProofLink, Screen, SectionTitle, SkeletonCards, Stat } from "@/components/ui";
-import { ContributorTabs, type UsageView } from "@/components/contributor";
+import { ContributorTabs, RefreshButton, type UsageView } from "@/components/contributor";
 
 export default function EarningsPage() {
   const sum = useAsync(summary);
@@ -16,9 +16,11 @@ export default function EarningsPage() {
   }, []);
 
   const history = log.data ?? [];
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => { setRefreshing(true); await Promise.all([sum.reload(), log.reload()]); setRefreshing(false); };
 
   return (
-    <Screen back="/contributor" title="Earnings" tabs={<ContributorTabs />}>
+    <Screen back="/contributor" title="Earnings" tabs={<ContributorTabs />} action={<RefreshButton onRefresh={refresh} busy={refreshing} />}>
       {sum.loading ? (
         <div className="skeleton h-48 rounded-card" aria-busy />
       ) : sum.error || !sum.data ? (
