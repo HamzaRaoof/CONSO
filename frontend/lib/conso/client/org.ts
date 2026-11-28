@@ -32,7 +32,8 @@ export async function connectCore() {
 const need = () => { if (!signer) throw new Error("Connect your Core wallet first"); return signer; };
 const tx = async (p: Promise<ethers.ContractTransactionResponse>) => settled((await (await p).wait())!);
 export const connectedAddress = async () => (signer ? signer.getAddress() : null);
-export const isAdmin = async () => (await connectedAddress())?.toLowerCase() === ADDR.admin.toLowerCase();
+/** The admin is whoever owns the registry on-chain, so it can be handed to another wallet. */
+export const isAdmin = async () => { const a = await connectedAddress(); return !!a && a.toLowerCase() === String(await contracts(readProvider()).registry.owner()).toLowerCase(); };
 
 export type OrgForm = { name: string; companiesHouse: string; ico: string; contactName: string; contactEmail: string; ethicsRef?: string; acceptedAgreement: boolean };
 

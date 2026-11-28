@@ -109,7 +109,8 @@ export const orgGet = wrap(async (req) => {
   const b = await req.json();
   if (!ethers.isAddress(b.org)) throw new HttpError(400, "Bad address");
   const a = auth(b, "org.get", b.org);
-  if (a !== lc(ADDR.admin) && a !== lc(b.org)) throw new HttpError(403, "Admin only");
+  const owner = lc(String(await contracts(provider()).registry.owner()));
+  if (a !== owner && a !== lc(b.org)) throw new HttpError(403, "Admin only");
   const rec = await getJson<{ details: string }>(`orgs/${lc(b.org)}.json`);
   if (!rec) throw new HttpError(404, "No details on file");
   return json(rec);
