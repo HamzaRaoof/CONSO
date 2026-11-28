@@ -13,7 +13,12 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const reload = useCallback(async () => {
     setError(undefined);
     if (!has.current) setLoading(true); // a retry after a failed first load shows the skeleton, not an empty state
-    try { setData(await fnRef.current()); has.current = true; } catch (e) { setError(friendlyError(e)); } finally { setLoading(false); }
+    // The public network endpoint occasionally refuses a burst of reads; retry quietly before showing an error.
+    for (let attempt = 0; ; attempt++) {
+      try { setData(await fnRef.current()); has.current = true; break; }
+      catch (e) { if (attempt >= 2) { setError(friendlyError(e)); break; } await new Promise((r) => setTimeout(r, 1500 * (attempt + 1))); }
+    }
+    setLoading(false);
   }, []);
   /** Background refresh: keeps what is on screen if the call fails. */
   const poll = useCallback(async () => {

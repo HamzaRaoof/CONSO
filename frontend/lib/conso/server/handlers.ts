@@ -154,5 +154,14 @@ export const run = wrap(async (req) => {
   const result = `${parts.join("; ")} across ${n} contributor${n === 1 ? "" : "s"}`;
   const resultHash = ethers.solidityPackedKeccak256(["bytes32", "string"], [request.queryHash, result]);
   const receipt = await (await c.escrow.complete(requestId, resultHash, result)).wait();
+  await putJson(`proofs/${requestId}.json`, { txHash: receipt!.hash }).catch(() => {});
   return json({ result, cohort: n, txHash: receipt!.hash });
+});
+
+/** GET /api/proof?ids=1,2 — transaction hash of each completed computation (public information). */
+export const proofGet = wrap(async (req) => {
+  const ids = (new URL(req.url).searchParams.get("ids") ?? "").split(",").filter((x) => /^\d+$/.test(x)).slice(0, 25);
+  const out: Record<string, string> = {};
+  await Promise.all(ids.map(async (id) => { const r = await getJson<{ txHash: string }>(`proofs/${id}.json`); if (r?.txHash) out[id] = r.txHash; }));
+  return json(out);
 });

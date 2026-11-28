@@ -25,7 +25,7 @@ export default function ContributorHomePage() {
   useEffect(() => {
     const t = setInterval(() => {
       if (document.visibilityState === "visible") { void pollSum(); void pollReqs(); void pollLog(); }
-    }, 10_000);
+    }, 20_000);
     return () => clearInterval(t);
   }, [pollSum, pollReqs, pollLog]);
 

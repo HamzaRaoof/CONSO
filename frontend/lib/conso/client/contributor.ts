@@ -1,5 +1,5 @@
 import { ethers } from "ethers";
-import { ADDR, CATEGORIES, CHAIN_ID, CategoryKey, EXPLORER_TX, RPC_URL, categoryLabel, contracts, readProvider, settled, EyeRecord } from "../shared";
+import { ADDR, CATEGORIES, CategoryKey, EXPLORER_TX, categoryLabel, contracts, readProvider, settled, EyeRecord } from "../shared";
 import { encryptRecord } from "./crypto";
 import { signedCall } from "./api";
 
@@ -173,7 +173,6 @@ export async function listPermissions() {
 
 // Proof links found so far, and the uses already searched for, per vault. Keeps background refreshes light.
 const proofFound = new Map<string, string>();
-const proofSearched = new Set<string>();
 const ESCROW_RECORD = `https://testnet.snowtrace.io/address/${ADDR.RequestEscrow}`;
 
 export async function usageLog() {
@@ -182,17 +181,12 @@ export async function usageLog() {
   const [usage, orgs] = await Promise.all([c.escrow.usageOf(me), c.registry.getOrgs()]);
   const name = (a: string) => orgs.find((o: any) => o.account.toLowerCase() === a.toLowerCase())?.name ?? "Unknown organization";
   const keyOf = (u: any) => `${me}:${u.requestId.toString()}`;
-  if (usage.some((u: any) => !proofSearched.has(keyOf(u)))) {
-    // The public RPC accepts at most 100 blocks per log query (and per batch), so scan the last
-    // 2,000 blocks (about an hour) in 100-block chunks on a provider that does not batch.
-    const lp = new ethers.JsonRpcProvider(RPC_URL, CHAIN_ID, { staticNetwork: true, batchMaxCount: 1 });
-    const esc = contracts(lp).escrow;
-    const head = await lp.getBlockNumber().catch(() => 0);
-    const chunks = head ? await Promise.all(Array.from({ length: 20 }, (_, i) =>
-      esc.queryFilter(esc.filters.DataUsed(null, me), Math.max(0, head - 99 - i * 100), head - i * 100).catch(() => null))) : [null];
-    for (const e of chunks.flat() as any[]) if (e) proofFound.set(`${me}:${e.args.requestId.toString()}`, EXPLORER_TX + e.transactionHash);
-    // Only stop searching for these uses once the whole window was read; a dropped chunk is retried next time.
-    if (chunks.every((x) => x)) for (const u of usage) proofSearched.add(keyOf(u));
+  // Proof links come from the app's own record of each computation: one small request,
+  // instead of scanning the chain's logs (the public endpoint rate-limits log queries).
+  const missing = [...new Set(usage.map((u: any) => u.requestId.toString()))].filter((id) => !proofFound.has(`${me}:${id}`));
+  if (missing.length) {
+    const found: Record<string, string> = await fetch(`/api/proof?ids=${missing.join(",")}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    for (const [id, hash] of Object.entries(found)) proofFound.set(`${me}:${id}`, EXPLORER_TX + hash);
   }
   // Older uses fall back to the contract's page on the public record, so every entry has a proof link.
   return usage.map((u: any) => ({ requestId: u.requestId.toString(), orgName: name(u.org), category: categoryLabel(u.category), purpose: u.purpose,
