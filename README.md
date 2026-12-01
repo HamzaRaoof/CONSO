@@ -6,6 +6,7 @@ A digital data bank. People keep sensitive health data in an anonymous vault and
 
 - **Live app:** https://conso-nu.vercel.app
 - **Network:** Avalanche Fuji testnet (C-Chain, chain ID 43113)
+- **Demo video (3:35):** [docs/video/conso-demo.mp4](docs/video/conso-demo.mp4)
 - **Submission text:** [docs/submission.md](docs/submission.md)
 
 ## How it works
