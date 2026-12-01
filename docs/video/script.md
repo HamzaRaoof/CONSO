@@ -1,6 +1,6 @@
 # Conso demo video: narration script
 
-Current cut: `conso-demo-v2.mp4` (1920×1080, 3 minutes 35 seconds). Animated motion-graphics version with word-by-word captions and a quiet synthesized music bed. The earlier narrated-slides cut is `conso-demo.mp4`.
+Current cut: `conso-demo-v3.mp4` (1920×1080, 3 minutes 35 seconds). Animated motion-graphics version with word-by-word captions, a quiet synthesized music bed, and synthesized pop and swish sound effects timed to the animation. `conso-demo-v2.mp4` is the same picture without sound effects. The earlier narrated-slides cut is `conso-demo.mp4`.
 
 The phone footage is a screen recording of the real app sending real transactions on the Avalanche Fuji testnet, against a fresh copy of the contracts deployed for the recording. Organization and admin actions were signed by an automated signer in place of Core's confirmation prompts; this is stated on screen in those scenes. Waiting time is cut and some sections are sped up. The voice is synthetic. Counters on screen animate through intermediate values before landing on the real figure.
 
