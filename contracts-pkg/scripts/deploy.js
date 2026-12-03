@@ -21,7 +21,7 @@ async function main() {
     return c;
   };
 
-  const token = await deploy("ConsoToken");
+  const token = await deploy("ConsentryToken");
   const registry = await deploy("OrgRegistry", token.target, ethers.parseEther("1000"));
   const vault = await deploy("ConsentVault");
   const escrow = await deploy("RequestEscrow", token.target, registry.target, vault.target, deployer.address);
@@ -29,12 +29,12 @@ async function main() {
 
   const out = {
     network: "fuji", chainId: 43113, admin: deployer.address, runner: deployer.address,
-    ConsoToken: token.target, OrgRegistry: registry.target, ConsentVault: vault.target, RequestEscrow: escrow.target,
+    ConsentryToken: token.target, OrgRegistry: registry.target, ConsentVault: vault.target, RequestEscrow: escrow.target,
   };
   const dir = path.join(__dirname, "..", "deployments");
   fs.mkdirSync(path.join(dir, "abi"), { recursive: true });
   fs.writeFileSync(path.join(dir, "fuji.json"), JSON.stringify(out, null, 2));
-  for (const n of ["ConsoToken", "OrgRegistry", "ConsentVault", "RequestEscrow"])
+  for (const n of ["ConsentryToken", "OrgRegistry", "ConsentVault", "RequestEscrow"])
     fs.writeFileSync(path.join(dir, "abi", `${n}.json`), JSON.stringify(art(n).abi, null, 2));
   console.log(out);
 }

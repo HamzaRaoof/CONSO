@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Conso design system. Derived from the Paymark reference: near-black canvas,
+/* Consentry design system. Derived from the Paymark reference: near-black canvas,
    hairline-bordered dark cards, white pill buttons, one warm coral accent. */
 @theme inline {
   --color-bg: #0e0e0e;

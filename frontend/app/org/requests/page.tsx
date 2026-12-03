@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ConnectGate, useCore } from "@/components/core";
 import { AccountBadge, OrgTabs, RequestStatusBadge } from "@/components/org";
 import { Button, EmptyState, ErrorState, Icon, LinkCard, Progress, Screen, SkeletonCards } from "@/components/ui";
-import { myRequests } from "@/lib/conso/client/org";
+import { myRequests } from "@/lib/consentry/client/org";
 import { daysLeft, fmt, useAsync } from "@/lib/hooks";
 
 export default function OrgRequestsPage() {
@@ -44,7 +44,7 @@ function Requests() {
                 </div>
                 <div className="mt-4 flex items-center justify-between gap-3 text-small text-muted">
                   <span className="min-w-0 break-words">
-                    {fmt(r.reward)} CONSO per contributor
+                    {fmt(r.reward)} CSTY per contributor
                     {r.status === "Collecting" || r.status === "Ready" ? ` · ${daysLeft(r.expiresAt)} ${daysLeft(r.expiresAt) === 1 ? "day" : "days"} left` : ""}
                   </span>
                   <Icon name="chevron" size={16} className="shrink-0" />

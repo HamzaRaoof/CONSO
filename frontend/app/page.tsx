@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createVault, hasVault, parkVault } from "@/lib/conso/client/contributor";
+import { createVault, hasVault, parkVault } from "@/lib/consentry/client/contributor";
 import { useAction } from "@/lib/hooks";
 import { Assurance, Button, Screen, TxBanner } from "@/components/ui";
 

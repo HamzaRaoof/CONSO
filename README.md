@@ -1,18 +1,18 @@
-# Conso
+# Consentry
 
-![Conso](docs/brand/conso-logo-dark-1600x800.png)
+![Consentry](docs/brand/consentry-logo-dark-1600x800.png)
 
-A digital data bank. People keep sensitive health data in an anonymous vault and earn CONSO tokens each time a verified organization uses it with their permission. Every use is recorded on-chain.
+A digital data bank. People keep sensitive health data in an anonymous vault and earn CSTY tokens each time a verified organization uses it with their permission. Every use is recorded on-chain.
 
-- **Live app:** https://conso-nu.vercel.app
+- **Live app:** https://consentry-app.vercel.app
 - **Network:** Avalanche Fuji testnet (C-Chain, chain ID 43113)
-- **Demo video (3:35):** [docs/video/conso-demo.mp4](docs/video/conso-demo.mp4)
+- **Demo video (3:35):** [docs/video/conso-demo.mp4](docs/video/conso-demo.mp4) (recorded under the project's earlier name, Conso)
 - **Submission text:** [docs/submission.md](docs/submission.md)
 
 ## How it works
 
 1. A contributor creates an anonymous vault (no sign-up) and adds data. It is encrypted on the device; only a salted fingerprint goes on-chain.
-2. An organization registers, is verified by an admin and stakes CONSO.
+2. An organization registers, is verified by an admin and stakes CSTY.
 3. The organization posts a request with a purpose and a reward, and locks the payment in escrow.
 4. Contributors approve or decline, and can revoke at any time.
 5. Once a minimum group has approved, an approved calculation runs over the group and returns only the combined result.
@@ -22,10 +22,10 @@ A digital data bank. People keep sensitive health data in an anonymous vault and
 
 | Contract | Address | Role |
 |---|---|---|
-| ConsoToken | `0x3C6785f15871BDda114f3D404b47c253791E1b5c` | CONSO ERC-20 reward token with a demo faucet |
-| OrgRegistry | `0x77b77B4f962dAD68683482934BaCf4eA2f4d0C36` | Organization registration, verification, staking, slashing |
-| ConsentVault | `0xCE4f5927292A1Beb8bD602292576e67b0280DCCA` | Data fingerprints and per-request permissions |
-| RequestEscrow | `0x4991698DE6d4785E99D7FBDB6D78e2D772543bDF` | Funded requests, minimum-group rule, payouts, usage log |
+| ConsentryToken | `0x399267b917EeAD2Cb88c603A38dFe360589E0196` | CSTY ERC-20 reward token with a demo faucet |
+| OrgRegistry | `0x1433845842883f835e2472c462156CAFBe91eA30` | Organization registration, verification, staking, slashing |
+| ConsentVault | `0x27ce4A5a49Cf367439bc7532c0B39C4dbE483Bf1` | Data fingerprints and per-request permissions |
+| RequestEscrow | `0x7B91E3FEb2049648dD2D65ce1fBE5a74c75C8214` | Funded requests, minimum-group rule, payouts, usage log |
 
 ## Repository layout
 
@@ -34,7 +34,7 @@ A digital data bank. People keep sensitive health data in an anonymous vault and
 | `contracts-pkg/` | Solidity contracts, Hardhat tests, deploy and admin scripts, deployment record |
 | `frontend/` | Next.js web app (phone-width), API routes and the compute node |
 | `frontend/DESIGN.md` | The design system |
-| `frontend/lib/conso/` | Contract addresses and ABIs, in-app wallet, encryption, client and server logic |
+| `frontend/lib/consentry/` | Contract addresses and ABIs, in-app wallet, encryption, client and server logic |
 | `docs/` | Submission text, the frontend brief and logo files |
 
 ## Run it locally

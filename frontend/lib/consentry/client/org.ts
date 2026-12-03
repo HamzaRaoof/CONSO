@@ -90,7 +90,7 @@ export async function orgStatus(address?: string) {
 /** The smallest group the protocol accepts for a request (3 on the test network). */
 export const groupFloor = async () => Number(await contracts(readProvider()).escrow.MIN_GROUP_FLOOR());
 
-/** Demo only: 5,000 test CONSO, once per hour. */
+/** Demo only: 5,000 test CSTY, once per hour. */
 export async function getTestTokens() { return { txHash: (await tx(contracts(need()).token.faucet())).hash }; }
 
 async function approveIfNeeded(spender: string, amount: bigint) {

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { summary, usageLog, vaultAddress } from "@/lib/conso/client/contributor";
+import { summary, usageLog, vaultAddress } from "@/lib/consentry/client/contributor";
 import { fmt, fmtDate, shortAddr, useAsync } from "@/lib/hooks";
 import { Button, Card, EmptyState, ErrorState, ProofLink, Screen, SectionTitle, SkeletonCards, Stat } from "@/components/ui";
 import { ContributorTabs, RefreshButton, type UsageView } from "@/components/contributor";
@@ -27,9 +27,9 @@ export default function EarningsPage() {
         <ErrorState message={sum.error ?? "Your balance is not available right now."} onRetry={sum.reload} />
       ) : (
         <Card>
-          <Stat big label="Balance" value={fmt(sum.data.balance)} unit="CONSO" />
+          <Stat big label="Balance" value={fmt(sum.data.balance)} unit="CSTY" />
           <div className="mt-5 border-t border-line pt-5">
-            <Stat label="Total earned" value={fmt(sum.data.totalEarned)} unit="CONSO" />
+            <Stat label="Total earned" value={fmt(sum.data.totalEarned)} unit="CSTY" />
           </div>
         </Card>
       )}
@@ -53,7 +53,7 @@ export default function EarningsPage() {
                     <p className="break-words text-body text-ink">{u.orgName}</p>
                     <p className="text-small text-muted">{fmtDate(u.date)}</p>
                   </div>
-                  <span className="tabular shrink-0 text-body font-medium text-accent">+{fmt(u.reward)} CONSO</span>
+                  <span className="tabular shrink-0 text-body font-medium text-accent">+{fmt(u.reward)} CSTY</span>
                 </div>
                 {u.proofUrl && <div className="mt-1 flex min-h-11 items-center"><ProofLink href={u.proofUrl} /></div>}
               </li>

@@ -1,1 +1,1 @@
-export { orgPut as POST } from "@/lib/conso/server/handlers";
+export { orgPut as POST } from "@/lib/consentry/server/handlers";

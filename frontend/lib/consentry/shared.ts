@@ -1,6 +1,6 @@
 import { ethers } from "ethers";
 import addresses from "./abi/addresses.json";
-import tokenAbi from "./abi/ConsoToken.json";
+import tokenAbi from "./abi/ConsentryToken.json";
 import registryAbi from "./abi/OrgRegistry.json";
 import vaultAbi from "./abi/ConsentVault.json";
 import escrowAbi from "./abi/RequestEscrow.json";
@@ -35,7 +35,7 @@ export async function settled(r: ethers.TransactionReceipt) {
 
 export function contracts(runner: ethers.ContractRunner) {
   return {
-    token: new ethers.Contract(ADDR.ConsoToken, tokenAbi, runner),
+    token: new ethers.Contract(ADDR.ConsentryToken, tokenAbi, runner),
     registry: new ethers.Contract(ADDR.OrgRegistry, registryAbi, runner),
     vault: new ethers.Contract(ADDR.ConsentVault, vaultAbi, runner),
     escrow: new ethers.Contract(ADDR.RequestEscrow, escrowAbi, runner),
@@ -43,6 +43,6 @@ export function contracts(runner: ethers.ContractRunner) {
 }
 
 /** Message signed by a wallet to authorise an off-chain API call. */
-export const authMessage = (action: string, subject: string, ts: number) => `conso|${action}|${subject}|${ts}`;
+export const authMessage = (action: string, subject: string, ts: number) => `consentry|${action}|${subject}|${ts}`;
 
 export type EyeRecord = { eyePressure: number; ageRange: string; yearsSinceDiagnosis: number };

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { RequestView } from "@/lib/conso/client/contributor";
+import type { RequestView } from "@/lib/consentry/client/contributor";
 import { daysLeft, fmt, fmtDate } from "@/lib/hooks";
 import { Assurance, Badge, Button, Card, Icon, LinkCard, Progress, ProofLink, Spinner, TabBar, type Tab, type Tone } from "@/components/ui";
 
@@ -29,7 +29,7 @@ export function daysLeftLabel(d: Date) {
 }
 
 /** Requests declined on this device. Declining records nothing publicly; approving stays possible from the request. */
-const DECLINED = "conso.declined";
+const DECLINED = "consentry.declined";
 export const declinedIds = (): string[] => { try { return JSON.parse(localStorage.getItem(DECLINED) ?? "[]"); } catch { return []; } };
 export const markDeclined = (id: string) => {
   try { localStorage.setItem(DECLINED, JSON.stringify([...new Set([...declinedIds(), id])])); } catch { /* storage unavailable */ }
@@ -121,7 +121,7 @@ export function RequestCard({ request: r, quiet, onDecline }: { request: Request
 
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className="tabular text-heading font-medium text-accent">
-              {fmt(r.reward)} <span className="text-small font-normal tracking-normal text-muted">CONSO reward</span>
+              {fmt(r.reward)} <span className="text-small font-normal tracking-normal text-muted">CSTY reward</span>
             </p>
             <span className="text-small text-muted">{daysLeftLabel(r.expiresAt)}</span>
           </div>
@@ -142,7 +142,7 @@ export function RequestCard({ request: r, quiet, onDecline }: { request: Request
         <RequestStatusBadge status={r.status} />
         <MyPermissionBadge permission={r.myPermission} />
         {undecided && declined && <Badge>You declined</Badge>}
-        {quiet && <span className="tabular ml-auto text-small text-muted">{fmt(r.reward)} CONSO</span>}
+        {quiet && <span className="tabular ml-auto text-small text-muted">{fmt(r.reward)} CSTY</span>}
       </div>
     </LinkCard>
 
@@ -166,7 +166,7 @@ export function UsageEntry({ entry: u }: { entry: UsageView }) {
         {u.orgName} used your {u.category.toLowerCase()} data for {lowerFirst(u.purpose)}
       </p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <span className="tabular text-lead font-medium text-accent">You earned {fmt(u.reward)} CONSO</span>
+        <span className="tabular text-lead font-medium text-accent">You earned {fmt(u.reward)} CSTY</span>
         <span className="text-small text-muted">{fmtDate(u.date)}</span>
       </div>
       {u.proofUrl && <div className="mt-3 flex min-h-11 items-center border-t border-line pt-3"><ProofLink href={u.proofUrl} /></div>}

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { deleteData, listData } from "@/lib/conso/client/contributor";
+import { deleteData, listData } from "@/lib/consentry/client/contributor";
 import { fmtDate, useAction, useAsync } from "@/lib/hooks";
 import { Assurance, Button, Card, EmptyState, ErrorState, Screen, SkeletonCards, TxBanner } from "@/components/ui";
 import { ContributorTabs, IconWell, type DataItem } from "@/components/contributor";

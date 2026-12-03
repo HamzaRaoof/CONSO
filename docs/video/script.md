@@ -1,4 +1,6 @@
-# Conso demo video: narration script
+# Demo video: narration script
+
+The project was renamed from Conso to Consentry after this video was made. The video and this script still use the earlier name, and the token appears as CONSO (now CSTY).
 
 Video file: `conso-demo.mp4` (1920×1080, 3 minutes 35 seconds, 40 MB). Animated motion-graphics video with word-by-word captions, a quiet synthesized music bed, and synthesized sound effects chosen by what is animating.
 

@@ -3,14 +3,14 @@ import { useState } from "react";
 import { ConnectGate, useCore } from "@/components/core";
 import { AccountBadge, Notice, OrgStatusBadge, OrgTabs, isAmount, plainAmount } from "@/components/org";
 import { Assurance, Badge, Button, Card, Checkbox, ErrorState, Field, Input, Progress, Row, Screen, SectionTitle, SkeletonCards, Stat, TxBanner } from "@/components/ui";
-import { getTestTokens, orgStatus, registerOrg, stake, type OrgForm } from "@/lib/conso/client/org";
+import { getTestTokens, orgStatus, registerOrg, stake, type OrgForm } from "@/lib/consentry/client/org";
 import { fmt, shortAddr, useAction, useAsync } from "@/lib/hooks";
 
 type OrgStatus = Awaited<ReturnType<typeof orgStatus>>;
 
 export default function OrgOverviewPage() {
   return (
-    <ConnectGate title="Organization access" subtitle="Connect your Core wallet to register your organization, stake CONSO and ask contributors for permission.">
+    <ConnectGate title="Organization access" subtitle="Connect your Core wallet to register your organization, stake CSTY and ask contributors for permission.">
       <Overview />
     </ConnectGate>
   );
@@ -22,7 +22,7 @@ function Overview() {
   const org = s.data;
   const title = !org || s.loading ? "Your organization" : org.status === "None" ? "Register your organization" : org.name || "Your organization";
   const subtitle = org && !s.loading && org.status === "None"
-    ? "Conso checks every organization before it can ask contributors for permission."
+    ? "Consentry checks every organization before it can ask contributors for permission."
     : undefined;
 
   return (
@@ -72,7 +72,7 @@ function RegisterForm({ onDone }: { onDone: () => Promise<void> }) {
       ethicsRef: f.ethicsRef.trim() || undefined, acceptedAgreement: accepted,
     };
     void a.run(async () => { const r = await registerOrg(form); await onDone(); return r; },
-      { pending: "Submitting your registration… confirm in your wallet", success: "Registration submitted. A Conso admin will review it." });
+      { pending: "Submitting your registration… confirm in your wallet", success: "Registration submitted. A Consentry admin will review it." });
   };
 
   return (
@@ -98,14 +98,14 @@ function RegisterForm({ onDone }: { onDone: () => Promise<void> }) {
         </Field>
         <div>
           <Checkbox checked={accepted} onChange={setAccepted}>
-            We accept the Conso data-use agreement: results are aggregate only and may be used solely for the stated purpose
+            We accept the Consentry data-use agreement: results are aggregate only and may be used solely for the stated purpose
           </Checkbox>
           {show(errors.accepted) && <p className="mt-1.5 text-small text-accent">{errors.accepted}</p>}
         </div>
       </Card>
 
       <Assurance>
-        Only your organization name and a fingerprint of these details are stored publicly. The details themselves are kept privately for Conso&apos;s review.
+        Only your organization name and a fingerprint of these details are stored publicly. The details themselves are kept privately for Consentry&apos;s review.
       </Assurance>
 
       <TxBanner state={a.state} onRetry={a.retry} onDismiss={a.reset} />
@@ -130,11 +130,11 @@ function Registered({ org, reload }: { org: OrgStatus; reload: () => Promise<voi
           <OrgStatusBadge status={org.status} />
         </div>
         <p className="text-body text-ink-soft">
-          {org.status === "Pending" && "A Conso admin is reviewing your details. You can stake CONSO while you wait."}
+          {org.status === "Pending" && "A Consentry admin is reviewing your details. You can stake CSTY while you wait."}
           {org.status === "Verified" && (org.active
             ? "Your organization is verified and staked. You can ask contributors for permission."
-            : "Your organization is verified. Stake CONSO to start posting requests.")}
-          {org.status === "Revoked" && "Conso has revoked this organization. Its stake was forfeited and it can no longer post requests."}
+            : "Your organization is verified. Stake CSTY to start posting requests.")}
+          {org.status === "Revoked" && "Consentry has revoked this organization. Its stake was forfeited and it can no longer post requests."}
         </p>
         <div>
           <Row label="Connected account">{shortAddr(org.address)}</Row>
@@ -151,7 +151,7 @@ function Registered({ org, reload }: { org: OrgStatus; reload: () => Promise<voi
       {org.active && <Button full icon="plus" href="/org/requests/new">Create a request</Button>}
 
       {org.status === "Verified" && !org.active && (
-        <Notice>Staking is required before posting requests. Stake at least {fmt(org.minStake)} CONSO below.</Notice>
+        <Notice>Staking is required before posting requests. Stake at least {fmt(org.minStake)} CSTY below.</Notice>
       )}
 
       {canStake && <Funds org={org} reload={reload} />}
@@ -169,44 +169,44 @@ function Funds({ org, reload }: { org: OrgStatus; reload: () => Promise<void> })
   const short = amountOk && Number(amount) > Number(org.balance);
 
   const faucet = () => void a.run(async () => { const r = await getTestTokens(); await reload(); return r; },
-    { pending: "Adding test CONSO… confirm in your wallet", success: "Test CONSO added to your balance." });
+    { pending: "Adding test CSTY… confirm in your wallet", success: "Test CSTY added to your balance." });
   const doStake = () => {
     const v = amount.trim();
     void a.run(async () => { const r = await stake(v); setTyped(null); await reload(); return r; },
-      { pending: "Staking CONSO… your wallet may ask you to confirm twice: first the approval, then the stake", success: `${fmt(v)} CONSO staked.` });
+      { pending: "Staking CSTY… your wallet may ask you to confirm twice: first the approval, then the stake", success: `${fmt(v)} CSTY staked.` });
   };
 
   return (
     <>
       <SectionTitle>Balance and stake</SectionTitle>
       <Card className="flex flex-col gap-5">
-        <Stat label="CONSO balance" value={fmt(org.balance)} unit="CONSO" />
-        <Progress value={Number(org.stake)} max={Number(org.minStake)} label={`${fmt(org.stake)} of ${fmt(org.minStake)} CONSO staked`} />
+        <Stat label="CSTY balance" value={fmt(org.balance)} unit="CSTY" />
+        <Progress value={Number(org.stake)} max={Number(org.minStake)} label={`${fmt(org.stake)} of ${fmt(org.minStake)} CSTY staked`} />
         <div>
-          <Row label="Staked">{fmt(org.stake)} CONSO</Row>
-          <Row label="Minimum stake">{fmt(org.minStake)} CONSO</Row>
+          <Row label="Staked">{fmt(org.stake)} CSTY</Row>
+          <Row label="Minimum stake">{fmt(org.minStake)} CSTY</Row>
         </div>
       </Card>
 
       <TxBanner state={a.state} onRetry={a.retry} onDismiss={a.reset} />
 
       <Card className="flex flex-col gap-4">
-        <Field label="Amount to stake" hint={short ? undefined : "The stake is held while your organization is active. It is forfeited if Conso revokes the organization."}
-          error={!amountOk ? "Enter an amount greater than 0" : short ? "This is more than your CONSO balance. Get test CONSO first." : undefined}>
-          <Input inputMode="decimal" value={amount} onChange={(e) => setTyped(e.target.value)} disabled={a.pending} aria-label="Amount to stake in CONSO" />
+        <Field label="Amount to stake" hint={short ? undefined : "The stake is held while your organization is active. It is forfeited if Consentry revokes the organization."}
+          error={!amountOk ? "Enter an amount greater than 0" : short ? "This is more than your CSTY balance. Get test CSTY first." : undefined}>
+          <Input inputMode="decimal" value={amount} onChange={(e) => setTyped(e.target.value)} disabled={a.pending} aria-label="Amount to stake in CSTY" />
         </Field>
         <Button full variant={org.active ? "ghost" : "primary"} disabled={!amountOk || short || a.pending} onClick={doStake}>
-          Stake CONSO
+          Stake CSTY
         </Button>
       </Card>
 
       <Card className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-body font-medium text-ink">Test CONSO</p>
+          <p className="text-body font-medium text-ink">Test CSTY</p>
           <Badge>Demo only</Badge>
         </div>
-        <p className="text-small text-muted">Adds 5,000 test CONSO to this account. Available once per hour.</p>
-        <Button full variant="ghost" disabled={a.pending} onClick={faucet}>Get test CONSO</Button>
+        <p className="text-small text-muted">Adds 5,000 test CSTY to this account. Available once per hour.</p>
+        <Button full variant="ghost" disabled={a.pending} onClick={faucet}>Get test CSTY</Button>
       </Card>
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 import { Badge, Icon, TabBar, type IconName, type Tab, type Tone } from "@/components/ui";
-import type { RequestView } from "@/lib/conso/client/contributor";
+import type { RequestView } from "@/lib/consentry/client/contributor";
 import { shortAddr } from "@/lib/hooks";
 
 const tabs: Tab[] = [

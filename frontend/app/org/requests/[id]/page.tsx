@@ -4,15 +4,15 @@ import { useParams } from "next/navigation";
 import { ConnectGate, useCore } from "@/components/core";
 import { OrgTabs, RequestStatusBadge } from "@/components/org";
 import { Assurance, Button, Card, EmptyState, ErrorState, Progress, ProofLink, Row, Screen, SkeletonCards, TxBanner } from "@/components/ui";
-import type { RequestView } from "@/lib/conso/client/contributor";
-import { cancelRequest, myRequests, runComputation } from "@/lib/conso/client/org";
-import { ADDR, EXPLORER_TX } from "@/lib/conso/shared";
+import type { RequestView } from "@/lib/consentry/client/contributor";
+import { cancelRequest, myRequests, runComputation } from "@/lib/consentry/client/org";
+import { ADDR, EXPLORER_TX } from "@/lib/consentry/shared";
 import { daysLeft, fmt, fmtDate, useAction, useAsync } from "@/lib/hooks";
 
 type RunResult = { result: string; cohort: number; txHash: string };
 
 /** The proof link is only returned when the computation runs, so keep it on this device for later visits. */
-const PROOFS = "conso.org.proofs";
+const PROOFS = "consentry.org.proofs";
 const loadProof = (id: string): string | undefined => {
   try { return (JSON.parse(localStorage.getItem(PROOFS) ?? "{}") as Record<string, string>)[id]; } catch { return undefined; }
 };
@@ -146,7 +146,7 @@ function Detail({ r, ran, proof, busy, run, cancel, onRun, onCancel }: {
 
       <Card>
         <Row label="Data wanted">{r.fieldsWanted.join(", ") || "Not specified"}</Row>
-        <Row label="Reward">{fmt(r.reward)} CONSO per contributor</Row>
+        <Row label="Reward">{fmt(r.reward)} CSTY per contributor</Row>
         <Row label="Contributors wanted">{r.contributorsWanted}</Row>
         <Row label="Group minimum">{plural(r.minGroup, "contributor")}</Row>
         <Row label="Expires">

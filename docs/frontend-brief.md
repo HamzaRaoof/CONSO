@@ -1,11 +1,11 @@
-# Conso — Locked Scope & Frontend Brief (hackathon MVP)
+# Consentry — Locked Scope & Frontend Brief (hackathon MVP)
 
-## What Conso is
-A digital data bank. People add sensitive health data to an anonymous vault. Verified organizations ask permission to use it for a stated purpose. When a person approves and their data is used, they receive CONSO tokens as a reward, and they can always see who used what, and why.
+## What Consentry is
+A digital data bank. People add sensitive health data to an anonymous vault. Verified organizations ask permission to use it for a stated purpose. When a person approves and their data is used, they receive CSTY tokens as a reward, and they can always see who used what, and why.
 
 ## Locked decisions
 - Web app laid out for mobile (phone-width first). English only.
-- Chain: Avalanche Fuji testnet. Reward token: CONSO (our own test token).
+- Chain: Avalanche Fuji testnet. Reward token: CSTY (our own test token).
 - **Contributors:** in-app wallet, created silently on "Create anonymous vault". No wallet popup, no sign-up, no name, no email. Transactions happen in the background with a progress state.
 - **Organizations and Admin:** connect with **Core** wallet.
 - Buyer market: UK. Launch vertical: eye health / glaucoma (synthetic data).
@@ -20,7 +20,7 @@ A digital data bank. People add sensitive health data to an anonymous vault. Ver
 
 ## Contributor screens
 1. **Welcome** — one-line promise, "Create anonymous vault" button, small links: "I'm an organization", "Admin".
-2. **Home** — CONSO balance, total earned, number of active permissions, recent activity.
+2. **Home** — CSTY balance, total earned, number of active permissions, recent activity.
 3. **Add data** — choose a category, fill a short form, then confirmation: "Encrypted on your device".
    - Demo form (Eye health / glaucoma): eye pressure (mmHg), age range, years since diagnosis.
    - Other categories shown as "coming soon": Wearables, General health survey.
@@ -28,7 +28,7 @@ A digital data bank. People add sensitive health data to an anonymous vault. Ver
 5. **Requests** — list of cards. Each card shows: organization name with "Verified" badge, purpose, data wanted, duration, reward per contributor, "Your data is only used in groups of N or more", progress (e.g. 2 of 3 approved), Approve / Decline.
 6. **Request detail** — plain-language permission text, exact fields used, what the organization receives (aggregate results only, never raw data), expiry date, Approve.
 7. **My permissions** — active, revoked and expired. Each active one has a prominent **Revoke** button.
-8. **Usage log** — timeline: "Organization X used your Y data for Z — you earned N CONSO", with a "View proof" link (opens the transaction).
+8. **Usage log** — timeline: "Organization X used your Y data for Z — you earned N CSTY", with a "View proof" link (opens the transaction).
 9. **Wallet** — balance and reward history.
 
 ## Organization screens (Core wallet)
@@ -40,7 +40,7 @@ A digital data bank. People add sensitive health data to an anonymous vault. Ver
    - Data protection contact (name, email)
    - Research ethics approval reference (optional)
    - Checkbox: accept data-use agreement
-3. **Verification status** — Pending / Verified / Revoked, plus "Stake CONSO" (amount, button) and a demo-only "Get test CONSO" button.
+3. **Verification status** — Pending / Verified / Revoked, plus "Stake CSTY" (amount, button) and a demo-only "Get test CSTY" button.
 4. **Create request** — category, purpose, data fields wanted, reward per contributor, number of contributors wanted (minimum shown), duration, total cost summary, "Fund request".
 5. **My requests** — list with status: Collecting / Ready / Completed.
 6. **Request status** — approvals collected (e.g. 2 of 3), "Run computation" (disabled until the minimum is reached), result view with aggregate numbers only, "View proof" link.
@@ -52,7 +52,7 @@ A digital data bank. People add sensitive health data to an anonymous vault. Ver
 Empty, loading, transaction pending ("Securing your permission…"), success, failure with retry, permission revoked, wrong network (Core not on Fuji).
 
 ## Demo flow (must work end to end)
-1. Organization connects Core, registers, gets test CONSO.
+1. Organization connects Core, registers, gets test CSTY.
 2. Admin verifies the organization; organization stakes.
 3. Organization creates and funds a request.
 4. Three contributors each create a vault, add glaucoma data and approve the request.
@@ -64,14 +64,14 @@ Empty, loading, transaction pending ("Securing your permission…"), success, fa
 - Organization: "Meridian Eye Research" (verified), Companies House 01234567, ICO ZA000000
 - Purpose: "Study of eye-pressure trends in glaucoma patients aged 40–70"
 - Data wanted: eye pressure readings, age range, years since diagnosis
-- Reward: 25 CONSO per contributor. Duration: 30 days. Stake: 1,000 CONSO.
+- Reward: 25 CSTY per contributor. Duration: 30 days. Stake: 1,000 CSTY.
 - Result: "Average eye pressure: 21.4 mmHg across 3 contributors"
 
 ---
 
 # What to deliver (so the frontend can be merged with the contracts)
 
-**Where:** the private GitHub repo `conso`, in a top-level folder named `frontend/`. Push early and often; a first push with just Welcome and Home is useful.
+**Where:** the private GitHub repo `consentry`, in a top-level folder named `frontend/`. Push early and often; a first push with just Welcome and Home is useful.
 
 **Preferred format:** a Next.js (App Router) + TypeScript + Tailwind project that runs with `npm install` and `npm run dev`. If Claude Design only exports plain HTML/CSS or standalone React components, push those as they are and I will convert them.
 

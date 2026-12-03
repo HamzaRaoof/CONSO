@@ -1,1 +1,1 @@
-export { orgGet as POST } from "@/lib/conso/server/handlers";
+export { orgGet as POST } from "@/lib/consentry/server/handlers";

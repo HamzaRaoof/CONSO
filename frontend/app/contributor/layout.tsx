@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { hasVault } from "@/lib/conso/client/contributor";
+import { hasVault } from "@/lib/consentry/client/contributor";
 import { SkeletonCards } from "@/components/ui";
 
 /** Contributor screens need a vault on this device. Without one, go back to the welcome screen. */

@@ -3,8 +3,8 @@ import { ADDR, CATEGORIES, CategoryKey, EXPLORER_TX, categoryLabel, contracts, r
 import { encryptRecord } from "./crypto";
 import { signedCall } from "./api";
 
-const KEY = "conso.vault.key";
-const SECRETS = "conso.vault.secrets"; // dataId -> { key, salt }; never leaves the device except on permission
+const KEY = "consentry.vault.key";
+const SECRETS = "consentry.vault.secrets"; // dataId -> { key, salt }; never leaves the device except on permission
 
 type Secrets = Record<string, { key: string; salt: string }>;
 const loadSecrets = (): Secrets => { try { return JSON.parse(localStorage.getItem(SECRETS) ?? "{}"); } catch { return {}; } };
@@ -12,15 +12,15 @@ const saveSecrets = (s: Secrets) => localStorage.setItem(SECRETS, JSON.stringify
 
 /**
  * Demo only: set this device's vault aside so another contributor can be created in the same browser.
- * The key is kept under "conso.vault.parked"; per-item secrets are keyed by data id and are unaffected.
+ * The key is kept under "consentry.vault.parked"; per-item secrets are keyed by data id and are unaffected.
  */
 export function parkVault() {
   const pk = localStorage.getItem(KEY);
   if (!pk) return;
   let all: string[] = [];
-  try { all = JSON.parse(localStorage.getItem("conso.vault.parked") ?? "[]"); } catch { /* start a fresh list */ }
+  try { all = JSON.parse(localStorage.getItem("consentry.vault.parked") ?? "[]"); } catch { /* start a fresh list */ }
   all.push(pk);
-  localStorage.setItem("conso.vault.parked", JSON.stringify(all));
+  localStorage.setItem("consentry.vault.parked", JSON.stringify(all));
   localStorage.removeItem(KEY);
 }
 

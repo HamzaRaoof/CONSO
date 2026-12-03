@@ -1,20 +1,20 @@
-# Conso — hackathon submission text
+# Consentry — hackathon submission text
 
-Live app: https://conso-nu.vercel.app
+Live app: https://consentry-app.vercel.app
 Repository: https://github.com/HamzaRaoof/conso
 Network: Avalanche Fuji testnet (C-Chain, chain ID 43113)
 
 ## Full description
 
-Conso is a digital data bank. People deposit sensitive personal data, starting with health data, into an anonymous vault and earn tokens each time a verified organization uses it with their permission. Every use is recorded on-chain, so a contributor always knows who used their data, for what purpose, and what they were paid.
+Consentry is a digital data bank. People deposit sensitive personal data, starting with health data, into an anonymous vault and earn tokens each time a verified organization uses it with their permission. Every use is recorded on-chain, so a contributor always knows who used their data, for what purpose, and what they were paid.
 
 **The problem.** Research and medical-AI organizations need real-world patient data, and patients are the source of it, yet patients rarely control where it goes or share in its value. The most useful data is also the most sensitive. A glaucoma patient's eye readings, for example, are tied to their identity, so sharing them today means trusting an intermediary with both the data and the name behind it.
 
-**How Conso works.**
+**How Consentry works.**
 
 - **Anonymous vault.** A contributor taps one button and gets a vault. There is no sign-up, name or email. The app creates a wallet silently on the device, so the contributor never handles keys or pays network fees.
 - **Encrypted on the device.** Data is encrypted in the browser before it leaves the phone. Only a salted fingerprint of it goes on-chain, which proves the record exists and has not been altered without revealing anything about it.
-- **Verified organizations.** An organization registers with its company details (for the UK launch market: Companies House number, ICO registration and a data-protection contact). An admin reviews them and attests on-chain. The organization must also stake CONSO tokens, which are forfeited if it is revoked for misuse.
+- **Verified organizations.** An organization registers with its company details (for the UK launch market: Companies House number, ICO registration and a data-protection contact). An admin reviews them and attests on-chain. The organization must also stake CSTY tokens, which are forfeited if it is revoked for misuse.
 - **Permission per request.** A verified organization posts a request stating the data it wants, the purpose, the reward and the duration, and locks the full payment in escrow. Each contributor sees exactly who is asking and why, and approves or declines. Permission can be revoked at any time.
 - **Computation, not copies.** The organization never receives individual records. An approved calculation runs over the group of consenting contributors and returns only the combined result, and only when the group reaches a minimum size, so no single person's data can be singled out.
 - **Automatic reward.** When the result is posted, the escrow contract pays every contributor whose data was included, takes a 10% protocol fee and refunds any unused funds to the organization.
@@ -22,7 +22,7 @@ Conso is a digital data bank. People deposit sensitive personal data, starting w
 
 **Who it is for.** Contributors are everyday people, first in markets where crypto adoption is high and small earnings are meaningful (our research points to Nigeria, India and the Philippines). Buyers are research and medical-AI organizations, starting in the UK. The first vertical is patient-reported health data, with glaucoma as the demo case, but the same model fits any industry that needs sensitive personal data with consent.
 
-**What the demo shows.** The full flow runs live on Fuji: an organization registers, is verified and stakes; it funds a request for a glaucoma eye-pressure study; three anonymous contributors add data and approve; the computation returns the group average; each contributor is paid 25 CONSO and sees the use in their log; a contributor revokes permission.
+**What the demo shows.** The full flow runs live on Fuji: an organization registers, is verified and stakes; it funds a request for a glaucoma eye-pressure study; three anonymous contributors add data and approve; the computation returns the group average; each contributor is paid 25 CSTY and sees the use in their log; a contributor revokes permission.
 
 **What is simulated in this MVP.** The computation runs on a trusted server rather than inside a secure enclave. Rewards are paid publicly on-chain, so payout privacy is not yet built. Anonymity comes from a fresh in-app wallet rather than zero-knowledge proofs. Organization documents are recorded and fingerprinted but not checked against real registries. The data in the demo is synthetic.
 
@@ -32,14 +32,14 @@ Conso is a digital data bank. People deposit sensitive personal data, starting w
 
 **Smart contracts (Solidity 0.8.24, OpenZeppelin 5, deployed on Avalanche Fuji).** Four contracts carry all of the trust logic:
 
-- `ConsoToken` — the CONSO ERC-20 reward token, with a demo faucet.
-  `0x3C6785f15871BDda114f3D404b47c253791E1b5c`
+- `ConsentryToken` — the CSTY ERC-20 reward token, with a demo faucet.
+  `0x399267b917EeAD2Cb88c603A38dFe360589E0196`
 - `OrgRegistry` — organization registration, admin verification, staking and slashing. Other contracts ask it whether an organization is verified and staked.
-  `0x77b77B4f962dAD68683482934BaCf4eA2f4d0C36`
+  `0x1433845842883f835e2472c462156CAFBe91eA30`
 - `ConsentVault` — data fingerprints (salted hashes) and per-request permissions, with grant, revoke and delete.
-  `0xCE4f5927292A1Beb8bD602292576e67b0280DCCA`
+  `0x27ce4A5a49Cf367439bc7532c0B39C4dbE483Bf1`
 - `RequestEscrow` — funded requests, the minimum-group rule, reward payout, the protocol fee, refunds and each contributor's usage log.
-  `0x4991698DE6d4785E99D7FBDB6D78e2D772543bDF`
+  `0x7B91E3FEb2049648dD2D65ce1fBE5a74c75C8214`
 
 They were developed and tested with Hardhat (nine tests covering the full flow, the minimum-group lock, revocation before and after a run, cancellation, expiry and slashing) and deployed with a plain ethers.js script. No personal data is stored on-chain.
 

@@ -1,8 +1,8 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { connectCore, findWallet } from "@/lib/conso/client/org";
-import { friendlyError } from "@/lib/conso/client/api";
-import { CHAIN_ID_HEX } from "@/lib/conso/shared";
+import { connectCore, findWallet } from "@/lib/consentry/client/org";
+import { friendlyError } from "@/lib/consentry/client/api";
+import { CHAIN_ID_HEX } from "@/lib/consentry/shared";
 import { Assurance, Button, Card, Icon, Screen, SkeletonCards, TxBanner } from "@/components/ui";
 
 type CoreState = {
@@ -123,7 +123,7 @@ export function ConnectGate({ title = "Connect to continue", subtitle, children 
             <div>
               <h1 className="text-title font-medium text-ink text-balance">{title}</h1>
               <p className="mt-1.5 text-body text-muted text-balance">
-                {subtitle ?? "Organizations and the Conso admin use the Core wallet to confirm each action."}
+                {subtitle ?? "Organizations and the Consentry admin use the Core wallet to confirm each action."}
               </p>
             </div>
             <Button full icon="wallet" loading={connecting} onClick={() => void connect()}>Connect Core wallet</Button>
@@ -132,7 +132,7 @@ export function ConnectGate({ title = "Connect to continue", subtitle, children 
                 <TxBanner state={{ status: "error", message: error }} />
               </div>
             )}
-            <Assurance icon="shield">Conso runs on the Avalanche Fuji test network. Core switches to it when you connect.</Assurance>
+            <Assurance icon="shield">Consentry runs on the Avalanche Fuji test network. Core switches to it when you connect.</Assurance>
           </Card>
         </div>
       )}

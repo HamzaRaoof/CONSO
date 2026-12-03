@@ -1,5 +1,5 @@
 "use client";
-import { usageLog } from "@/lib/conso/client/contributor";
+import { usageLog } from "@/lib/consentry/client/contributor";
 import { useState } from "react";
 import { useAsync } from "@/lib/hooks";
 import { Assurance, Button, EmptyState, ErrorState, Screen, SkeletonCards } from "@/components/ui";

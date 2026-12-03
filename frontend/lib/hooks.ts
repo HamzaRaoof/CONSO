@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { friendlyError } from "@/lib/conso/client/api";
+import { friendlyError } from "@/lib/consentry/client/api";
 
 /** Load data on mount (and when deps change). `reload` refetches without flashing the skeleton. */
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {

@@ -43,7 +43,7 @@ export function Logo({ size = 22 }: { size?: number }) {
         <path d="M17 7.500a7 7 0 1 0 0 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         <circle cx="12" cy="12" r="2.200" fill="var(--color-accent)" />
       </svg>
-      CONSO
+      CONSENTRY
     </span>
   );
 }

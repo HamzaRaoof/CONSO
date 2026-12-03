@@ -1,6 +1,6 @@
-# Conso design system
+# Consentry design system
 
-Derived from the Paymark reference (paymark.framer.website): its tokens, type scale, radii and component shapes, applied to a phone-width web app. Conso's own name, mark, copy and content; none of Paymark's assets.
+Derived from the Paymark reference (paymark.framer.website): its tokens, type scale, radii and component shapes, applied to a phone-width web app. Consentry's own name, mark, copy and content; none of Paymark's assets.
 
 ## Principles
 - **Calm, bank-grade dark UI.** Near-black canvas, hairline-bordered cards, generous spacing. Trust comes from restraint.

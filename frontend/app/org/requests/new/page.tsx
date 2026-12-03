@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ConnectGate, useCore } from "@/components/core";
 import { AccountBadge, Group, Notice, OrgTabs, isAmount, toInt } from "@/components/org";
 import { Button, Card, Checkbox, Choice, ErrorState, Field, Input, Row, Screen, SectionTitle, SkeletonCards, Stat, Textarea, TxBanner } from "@/components/ui";
-import { createRequest, groupFloor, orgStatus, requestCost, type RequestForm } from "@/lib/conso/client/org";
+import { createRequest, groupFloor, orgStatus, requestCost, type RequestForm } from "@/lib/consentry/client/org";
 import { fmt, useAction, useAsync } from "@/lib/hooks";
 
 type OrgStatus = Awaited<ReturnType<typeof orgStatus>>;
@@ -54,9 +54,9 @@ function NewRequest() {
 function Blocked({ org }: { org: OrgStatus }) {
   const reason =
     org.status === "None" ? "Register your organization before creating a request."
-    : org.status === "Pending" ? "Your organization is waiting for verification. Requests open once a Conso admin has verified it and the minimum stake is in place."
+    : org.status === "Pending" ? "Your organization is waiting for verification. Requests open once a Consentry admin has verified it and the minimum stake is in place."
     : org.status === "Revoked" ? "This organization has been revoked and can no longer create requests."
-    : `Stake at least ${fmt(org.minStake)} CONSO before creating a request.`;
+    : `Stake at least ${fmt(org.minStake)} CSTY before creating a request.`;
   return (
     <>
       <Notice>{reason}</Notice>
@@ -133,7 +133,7 @@ function RequestFormView({ org, floor }: { org: OrgStatus; floor: number }) {
       </Card>
 
       <Card className="flex flex-col gap-5">
-        <Field label="Reward per contributor (CONSO)" error={errors.reward}>
+        <Field label="Reward per contributor (CSTY)" error={errors.reward}>
           <Input inputMode="decimal" value={reward} onChange={(e) => setReward(e.target.value)} disabled={a.pending} />
         </Field>
         <Field label="Minimum group size" hint={`Results are only produced for groups at least this large. The protocol minimum is ${floor}.`} error={errors.minGroup}>
@@ -149,11 +149,11 @@ function RequestFormView({ org, floor }: { org: OrgStatus; floor: number }) {
 
       <SectionTitle>Cost summary</SectionTitle>
       <Card className="flex flex-col gap-5">
-        <Stat label="Total to lock" value={cost ? fmt(cost.total) : "—"} unit="CONSO" />
+        <Stat label="Total to lock" value={cost ? fmt(cost.total) : "—"} unit="CSTY" />
         <div>
-          <Row label="Rewards">{cost ? `${fmt(reward)} × ${contributors} = ${fmt(cost.rewards)} CONSO` : "—"}</Row>
-          <Row label="Protocol fee (10%)">{cost ? `${fmt(cost.fee)} CONSO` : "—"}</Row>
-          <Row label="Your balance">{fmt(org.balance)} CONSO</Row>
+          <Row label="Rewards">{cost ? `${fmt(reward)} × ${contributors} = ${fmt(cost.rewards)} CSTY` : "—"}</Row>
+          <Row label="Protocol fee (10%)">{cost ? `${fmt(cost.fee)} CSTY` : "—"}</Row>
+          <Row label="Your balance">{fmt(org.balance)} CSTY</Row>
         </div>
         <p className="text-small text-muted">
           Rewards go to contributors only when their data is included in a result. Unused funds are refunded to your account.
@@ -162,7 +162,7 @@ function RequestFormView({ org, floor }: { org: OrgStatus; floor: number }) {
 
       {short && cost && (
         <Notice>
-          Your balance is {fmt(org.balance)} CONSO and this request locks {fmt(cost.total)} CONSO. Lower the reward or the number of contributors, or add CONSO from the overview.
+          Your balance is {fmt(org.balance)} CSTY and this request locks {fmt(cost.total)} CSTY. Lower the reward or the number of contributors, or add CSTY from the overview.
         </Notice>
       )}
 

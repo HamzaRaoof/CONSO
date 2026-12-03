@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { listPermissions, revokePermission } from "@/lib/conso/client/contributor";
+import { listPermissions, revokePermission } from "@/lib/consentry/client/contributor";
 import { fmtDate, useAction, useAsync } from "@/lib/hooks";
 import { Assurance, Button, Card, EmptyState, ErrorState, Row, Screen, SectionTitle, SkeletonCards, TxBanner } from "@/components/ui";
 import { ContributorTabs, PermissionStatusBadge, QuietLink, type PermissionView } from "@/components/contributor";

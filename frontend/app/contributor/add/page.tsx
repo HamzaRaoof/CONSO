@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { addData } from "@/lib/conso/client/contributor";
-import { CATEGORIES, EXPLORER_TX, type CategoryKey, type EyeRecord } from "@/lib/conso/shared";
+import { addData } from "@/lib/consentry/client/contributor";
+import { CATEGORIES, EXPLORER_TX, type CategoryKey, type EyeRecord } from "@/lib/consentry/shared";
 import { useAction } from "@/lib/hooks";
 import { Assurance, Button, Card, Choice, Field, Icon, Input, ProofLink, Row, Screen, Select, TxBanner } from "@/components/ui";
 import { IconWell } from "@/components/contributor";

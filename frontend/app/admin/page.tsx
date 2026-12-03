@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ConnectGate, CoreProvider, useCore } from "@/components/core";
 import { Notice, OrgStatusBadge, type OrgStatusName } from "@/components/org";
 import { Badge, Button, Card, EmptyState, ErrorState, Row, Screen, SkeletonCards, TxBanner } from "@/components/ui";
-import { isAdmin, listOrgs, orgDetails, revokeOrg, verifyOrg, type OrgForm } from "@/lib/conso/client/org";
+import { isAdmin, listOrgs, orgDetails, revokeOrg, verifyOrg, type OrgForm } from "@/lib/consentry/client/org";
 import { fmt, fmtDate, shortAddr, useAction, useAsync } from "@/lib/hooks";
 
 type OrgRow = { address: string; name: string; status: OrgStatusName; stake: string; registeredAt: Date; detailsHash: string };
@@ -14,7 +14,7 @@ const order: Record<OrgStatusName, number> = { Pending: 0, Verified: 1, Revoked:
 export default function AdminPage() {
   return (
     <CoreProvider>
-      <ConnectGate title="Conso admin" subtitle="Connect the Conso admin account in Core to review organizations.">
+      <ConnectGate title="Consentry admin" subtitle="Connect the Consentry admin account in Core to review organizations.">
         <Admin />
       </ConnectGate>
     </CoreProvider>
@@ -47,7 +47,7 @@ function Admin() {
       ) : !s.data.admin ? (
         <>
           <Notice>
-            <p className="font-medium">This account is not the Conso admin</p>
+            <p className="font-medium">This account is not the Consentry admin</p>
             <p className="mt-1">Connected account: {address ? shortAddr(address) : "none"}. Switch to the admin account in Core and this screen updates.</p>
           </Notice>
           <Button full variant="ghost" href="/">Back to welcome</Button>
@@ -88,7 +88,7 @@ function OrgCard({ org, reload }: { org: OrgRow; reload: () => Promise<void> }) 
       </div>
 
       <div>
-        <Row label="Stake">{fmt(org.stake)} CONSO</Row>
+        <Row label="Stake">{fmt(org.stake)} CSTY</Row>
         <Row label="Registered">{fmtDate(org.registeredAt)}</Row>
         <Row label="Account">{shortAddr(org.address)}</Row>
       </div>

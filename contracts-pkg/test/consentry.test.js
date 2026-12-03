@@ -8,7 +8,7 @@ const OTHER = ethers.id("wearables");
 
 async function setup() {
   const [admin, runner, org, c1, c2, c3, c4, stranger] = await ethers.getSigners();
-  const token = await (await ethers.getContractFactory("ConsoToken")).deploy();
+  const token = await (await ethers.getContractFactory("ConsentryToken")).deploy();
   const registry = await (await ethers.getContractFactory("OrgRegistry")).deploy(token.target, E(1000));
   const vault = await (await ethers.getContractFactory("ConsentVault")).deploy();
   const escrow = await (await ethers.getContractFactory("RequestEscrow")).deploy(token.target, registry.target, vault.target, runner.address);
@@ -36,7 +36,7 @@ async function contribute(s, signer, id, cat = CAT) {
   await s.vault.connect(signer).grantConsent(id, items[items.length - 1].id);
 }
 
-describe("Conso", () => {
+describe("Consentry", () => {
   it("blocks unverified and unstaked organizations", async () => {
     const s = await setup();
     await s.token.connect(s.org).faucet();

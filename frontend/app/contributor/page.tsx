@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { listData, listRequests, summary, usageLog } from "@/lib/conso/client/contributor";
+import { listData, listRequests, summary, usageLog } from "@/lib/consentry/client/contributor";
 import { fmt, useAsync } from "@/lib/hooks";
 import { Button, Card, EmptyState, ErrorState, Icon, LinkCard, Screen, SectionTitle, SkeletonCards, Stat } from "@/components/ui";
 import { ContributorTabs, IconWell, QuietLink, RefreshButton, RequestCard, UsageEntry, declinedIds, isOpen, type DataItem, type UsageView } from "@/components/contributor";
@@ -59,9 +59,9 @@ export default function ContributorHomePage() {
         <ErrorState message={sum.error ?? "Your balance is not available right now."} onRetry={sum.reload} />
       ) : (
         <Card>
-          <Stat big label="Balance" value={fmt(sum.data.balance)} unit="CONSO" />
+          <Stat big label="Balance" value={fmt(sum.data.balance)} unit="CSTY" />
           <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-5">
-            <Stat label="Total earned" value={fmt(sum.data.totalEarned)} unit="CONSO" />
+            <Stat label="Total earned" value={fmt(sum.data.totalEarned)} unit="CSTY" />
             <Stat label="Active permissions" value={sum.data.activePermissions} />
           </div>
         </Card>

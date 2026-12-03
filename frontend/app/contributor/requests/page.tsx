@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { listRequests } from "@/lib/conso/client/contributor";
+import { listRequests } from "@/lib/consentry/client/contributor";
 import { useAsync } from "@/lib/hooks";
 import { Button, EmptyState, ErrorState, Screen, SectionTitle, SkeletonCards } from "@/components/ui";
 import { ContributorTabs, RefreshButton, RequestCard, isOpen } from "@/components/contributor";

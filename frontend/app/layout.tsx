@@ -5,7 +5,7 @@ import "./globals.css";
 const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: "Conso",
+  title: "Consentry",
   description: "Your data, your permission, your reward.",
 };
 

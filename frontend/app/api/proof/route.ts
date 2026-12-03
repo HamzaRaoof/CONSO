@@ -1,1 +1,1 @@
-export { proofGet as GET } from "@/lib/conso/server/handlers";
+export { proofGet as GET } from "@/lib/consentry/server/handlers";

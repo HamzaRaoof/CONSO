@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { approveRequest, listData, listRequests, revokePermission } from "@/lib/conso/client/contributor";
+import { approveRequest, listData, listRequests, revokePermission } from "@/lib/consentry/client/contributor";
 import { fmt, fmtDate, useAction, useAsync } from "@/lib/hooks";
 import { Assurance, Badge, Button, Card, EmptyState, ErrorState, Progress, Row, Screen, SkeletonCards, TxBanner } from "@/components/ui";
 import {
@@ -82,7 +82,7 @@ export default function RequestDetailPage() {
           <p className="mt-1 break-words text-lead font-medium text-ink">{r.result ?? "The combined result was delivered to the organization."}</p>
           {active && (
             <div className="mt-4 border-t border-line pt-4">
-              <p className="tabular text-lead font-medium text-accent">+{fmt(r.reward)} CONSO</p>
+              <p className="tabular text-lead font-medium text-accent">+{fmt(r.reward)} CSTY</p>
               <p className="mt-1 text-small text-muted">Your reward was paid to your vault.</p>
               <QuietLink href="/contributor/activity">See it in your activity</QuietLink>
             </div>
@@ -96,7 +96,7 @@ export default function RequestDetailPage() {
           You allow {r.orgName} to include your {category} data in one combined calculation for this purpose. They receive a combined result only, never your individual readings.
         </p>
         <p className="mt-3 break-words text-small text-muted">
-          Data used: {r.fieldsWanted.length ? r.fieldsWanted.join(", ") : category} · Reward: <span className="tabular font-medium text-accent">{fmt(r.reward)} CONSO</span>
+          Data used: {r.fieldsWanted.length ? r.fieldsWanted.join(", ") : category} · Reward: <span className="tabular font-medium text-accent">{fmt(r.reward)} CSTY</span>
         </p>
       </Card>
 
@@ -174,7 +174,7 @@ export default function RequestDetailPage() {
         <Row label="Data used">
           {r.fieldsWanted.length ? r.fieldsWanted.map((f) => <span key={f} className="block">{f}</span>) : r.category}
         </Row>
-        <Row label="Reward"><span className="tabular font-medium text-accent">{fmt(r.reward)} CONSO</span></Row>
+        <Row label="Reward"><span className="tabular font-medium text-accent">{fmt(r.reward)} CSTY</span></Row>
         <Row label="Group rule">Only used in groups of {r.minGroup} or more</Row>
         <Row label="Progress">{r.approvals} of {cap} approved</Row>
         <Row label="Expires on">{fmtDate(r.expiresAt)}{open ? ` · ${daysLeftLabel(r.expiresAt).toLowerCase()}` : ""}</Row>
